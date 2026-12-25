@@ -13,16 +13,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 
 <!-- 引入獨立楓之谷樣式表 -->
-<link rel="stylesheet" href="style.css?v=20261225_v8_os">
+<link rel="stylesheet" href="style.css?v=20261226_v9_full">
 
 <!-- 引入獨立轉蛋機率表資料庫 -->
-<script src="pools.js?v=20261225_v8_os"></script>
+<script src="pools.js?v=20261226_v9_full"></script>
 
 <!-- 引入楓之谷 1,366 首官方背景音樂庫 -->
-<script src="bgm-data.js?v=20261225_v8_os"></script>
+<script src="bgm-data.js?v=20261226_v9_full"></script>
 
 <!-- 引入 Artale 裝備與卷軸資料庫以及經典音效系統 -->
-<script src="scroll-data.js?v=20261225_v8_os"></script>
+<script src="scroll-data.js?v=20261226_v9_full"></script>
 
 <!-- 引入 YouTube Iframe Player API -->
 <script>
@@ -59,6 +59,16 @@
 
 <div id="app" class="os-shell font-tc">
 
+  <!-- 成就解鎖金光彈出條 -->
+  <div v-if="achievementToast" class="ach-toast">
+    <span class="text-2xl">{{ achievementToast.icon }}</span>
+    <div>
+      <div class="font-display text-[10px] font-black tracking-widest text-amber-400 uppercase">ACHIEVEMENT UNLOCKED!</div>
+      <div class="text-sm font-black text-white">獲得稱號「{{ achievementToast.title }}」</div>
+      <div class="text-[11px] text-slate-300">{{ achievementToast.desc }}</div>
+    </div>
+  </div>
+
   <!-- ================= 左側直向遊戲客戶端命令欄 (Desktop) ================= -->
   <aside class="os-rail">
     <div class="os-logo-hex" @click="currentView = 'market'" title="返回 Artale 傳送大廳">
@@ -82,7 +92,18 @@
       <span class="rail-lbl">鍛造</span>
     </button>
 
-    <div class="w-8 h-px bg-white/10 my-1"></div>
+    <button class="rail-btn" :class="{ active: currentView === 'pk' }" @click="currentView = 'pk'" title="實況／朋友歐氣 PK 對決">
+      <svg viewBox="0 0 24 24" class="w-5 h-5 text-rose-300" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/></svg>
+      <span class="rail-lbl">PK</span>
+    </button>
+
+    <button class="rail-btn" :class="{ active: currentView === 'hall' }" @click="currentView = 'hall'" title="榮耀殿堂 (神裝櫃 / 圖鑑 / 成就)">
+      <span v-if="hallOfFame.length > 0" class="rail-badge">{{ hallOfFame.length }}</span>
+      <svg viewBox="0 0 24 24" class="w-5 h-5 text-yellow-300" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      <span class="rail-lbl">殿堂</span>
+    </button>
+
+    <div class="w-8 h-px bg-white/10 my-0.5"></div>
 
     <button class="rail-btn" @click="openDrawer('inventory')" title="開啟背包 (快捷鍵 I)">
       <span v-if="inventoryTotalCount > 0" class="rail-badge">{{ inventoryTotalCount > 99 ? '99+' : inventoryTotalCount }}</span>
@@ -90,14 +111,9 @@
       <span class="rail-lbl">背包</span>
     </button>
 
-    <button class="rail-btn" @click="openDrawer('pool')" title="官方機率表 (快捷鍵 P)">
-      <svg viewBox="0 0 24 24" class="w-5 h-5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-      <span class="rail-lbl">機率</span>
-    </button>
-
-    <button class="rail-btn" @click="openDrawer('stats')" title="歐皇統計">
+    <button class="rail-btn" @click="openDrawer('stats')" title="歐皇統計與雪花損益">
       <svg viewBox="0 0 24 24" class="w-5 h-5 text-purple-300" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-      <span class="rail-lbl">戰績</span>
+      <span class="rail-lbl">損益</span>
     </button>
 
     <button class="rail-btn mt-auto" @click="isBgmModalOpen = true" title="1,366 首官方 BGM 音樂庫">
@@ -108,20 +124,23 @@
 
   <!-- ================= 行動端底部霓虹 Dock ================= -->
   <nav class="mobile-dock">
-    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-3 py-1.5 rounded-xl" :class="currentView === 'market' ? 'text-amber-300 bg-amber-400/15' : 'text-slate-400'" @click="currentView = 'market'">
+    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-2 py-1 rounded-xl" :class="currentView === 'market' ? 'text-amber-300 bg-amber-400/15' : 'text-slate-400'" @click="currentView = 'market'">
       <span>🏛️</span><span>大廳</span>
     </button>
-    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-3 py-1.5 rounded-xl" :class="currentView === 'gacha' ? 'text-amber-300 bg-amber-400/15' : 'text-slate-400'" @click="currentView = 'gacha'">
+    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-2 py-1 rounded-xl" :class="currentView === 'gacha' ? 'text-amber-300 bg-amber-400/15' : 'text-slate-400'" @click="currentView = 'gacha'">
       <span>🎰</span><span>轉蛋</span>
     </button>
-    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-3 py-1.5 rounded-xl" :class="currentView === 'forge' ? 'text-sky-300 bg-sky-400/15' : 'text-slate-400'" @click="currentView = 'forge'">
+    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-2 py-1 rounded-xl" :class="currentView === 'forge' ? 'text-sky-300 bg-sky-400/15' : 'text-slate-400'" @click="currentView = 'forge'">
       <span>🔨</span><span>鍛造</span>
     </button>
-    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-3 py-1.5 rounded-xl text-slate-300" @click="openDrawer('inventory')">
-      <span>🎒</span><span>背包({{ inventoryTotalCount }})</span>
+    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-2 py-1 rounded-xl" :class="currentView === 'pk' ? 'text-rose-300 bg-rose-400/15' : 'text-slate-400'" @click="currentView = 'pk'">
+      <span>⚔️</span><span>PK</span>
     </button>
-    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-3 py-1.5 rounded-xl text-slate-300" @click="isBgmModalOpen = true">
-      <span>🎵</span><span>OST</span>
+    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-2 py-1 rounded-xl" :class="currentView === 'hall' ? 'text-yellow-300 bg-yellow-400/15' : 'text-slate-400'" @click="currentView = 'hall'">
+      <span>🏆</span><span>殿堂</span>
+    </button>
+    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-2 py-1 rounded-xl text-slate-300" @click="openDrawer('inventory')">
+      <span>🎒</span><span>背包</span>
     </button>
   </nav>
 
@@ -130,17 +149,21 @@
 
     <!-- 頂部極簡 HUD 遙測條 -->
     <header class="os-topbar">
-      <div class="flex items-center gap-3 min-w-0">
+      <div class="flex items-center gap-2.5 min-w-0">
         <div class="flex items-center gap-2 shrink-0">
           <span class="font-display font-black text-sm tracking-widest text-white">ARTALE<span class="text-amber-400">//OS</span></span>
-          <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-mono text-emerald-300">
+          <button v-if="equippedTitle" @click="currentView = 'hall'; hallTab = 'achievements'"
+                  class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-400/15 border border-amber-400/45 text-[10px] font-black text-amber-200 cursor-pointer hover:bg-amber-400/25">
+            <span>🏅</span><span>{{ equippedTitle }}</span>
+          </button>
+          <span v-else class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-mono text-emerald-300">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>ONLINE
           </span>
         </div>
 
         <span class="hidden md:inline text-white/20">/</span>
         <span class="hidden md:inline text-xs font-bold tracking-wider uppercase text-slate-300 truncate">
-          {{ currentView === 'market' ? '00 · 雙門戶傳送大廳' : (currentView === 'gacha' ? '01 · ' + activePool.shortName : '02 · 神匠之垂全息鍛造台') }}
+          {{ currentView === 'market' ? '00 · 雙門戶傳送大廳' : (currentView === 'gacha' ? '01 · ' + activePool.shortName : (currentView === 'forge' ? '02 · 神匠之垂鍛造台' : (currentView === 'pk' ? '03 · 歐氣 PK 競技場' : '04 · 榮耀殿堂 / 圖鑑 / 成就'))) }}
         </span>
 
         <!-- 即時全服廣播條 (若有) -->
@@ -151,14 +174,17 @@
         </div>
       </div>
 
-      <!-- 右側即時遙測 + 迷你音訊等化器 BGM 控制 -->
+      <!-- 右側即時遙測 + 雪花損益 + 迷你音訊等化器 BGM 控制 -->
       <div class="relative flex items-center gap-2 shrink-0">
-        <button @click="openDrawer('stats')" class="telemetry-chip hidden sm:inline-flex">
-          <span class="text-slate-400 text-[10px]">NT$</span>
-          <span class="font-display font-black text-amber-300">{{ (totalPulls * ticketPriceNtd).toLocaleString() }}</span>
+        <button @click="openDrawer('stats')" class="telemetry-chip hidden sm:inline-flex border-sky-400/35" title="模擬雪花資產與損益">
+          <span class="text-sky-300">❄️</span>
+          <span class="font-display font-black text-sky-200">{{ walletSnowflakes.toLocaleString() }}</span>
+          <span class="text-[10px] font-mono font-bold" :class="snowflakeNetPL >= 0 ? 'text-emerald-400' : 'text-rose-400'">
+            ({{ snowflakeNetPL >= 0 ? '+' : '' }}{{ snowflakeNetPL.toLocaleString() }})
+          </span>
         </button>
 
-        <button @click="openDrawer('stats')" class="telemetry-chip hidden sm:inline-flex border-amber-400/30">
+        <button @click="openDrawer('stats')" class="telemetry-chip hidden md:inline-flex border-amber-400/30">
           <span class="text-amber-300">★</span>
           <span class="font-display font-black text-yellow-200">{{ luckyPullsCount }}</span>
         </button>
@@ -661,7 +687,9 @@
               {{ currentForgeItem.name }}
             </h2>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+            <button @click="openAutoForgeModal" class="btn-ghost px-2.5 py-1.5 text-[11px] text-sky-300 border-sky-400/40">⚡ 自動衝到神裝</button>
+            <button @click="saveToHallOfFame" :disabled="!currentForgeItem || currentForgeItem.isDestroyed" class="btn-ghost px-2.5 py-1.5 text-[11px] text-yellow-200 border-yellow-400/40 disabled:opacity-35">🏛️ 收入展示櫃</button>
             <button @click="resetCurrentForgeItem" class="btn-ghost px-2.5 py-1.5 text-[11px] text-rose-300 border-rose-500/35">洗白</button>
             <button @click="exportForgeCardPng" class="btn-ghost px-2.5 py-1.5 text-[11px] text-amber-200 border-amber-400/35">📸 神裝圖</button>
           </div>
@@ -804,6 +832,287 @@
 
     </section>
 
+    <!-- ========================================================================
+         場景 4: 實況／朋友歐氣 PK 競技場 (PK SHOWDOWN ARENA)
+         ======================================================================== -->
+    <section v-if="currentView === 'pk'" class="flex-1 p-4 sm:p-6 flex flex-col gap-4 animate-scale-in">
+      <!-- 頂部模式切換與設定 -->
+      <div class="cyber-panel p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="font-display text-[10px] font-black tracking-widest text-rose-400">VS ARENA // SHOWDOWN</div>
+          <h2 class="text-xl sm:text-2xl font-black text-white">⚔️ 歐氣 PK 對決模式</h2>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="inline-flex p-1 rounded-xl bg-white/5 border border-white/10">
+            <button @click="pkMode = 'gacha'" class="px-3.5 py-1.5 rounded-lg text-xs font-black cursor-pointer transition-all" :class="pkMode === 'gacha' ? 'bg-amber-400 text-slate-950' : 'text-slate-300'">🎰 轉蛋歐氣對決</button>
+            <button @click="pkMode = 'forge'" class="px-3.5 py-1.5 rounded-lg text-xs font-black cursor-pointer transition-all" :class="pkMode === 'forge' ? 'bg-sky-400 text-slate-950' : 'text-slate-300'">🔨 神匠衝卷對決</button>
+          </div>
+
+          <select v-if="pkMode === 'gacha'" v-model.number="pkPullCount" class="dark-select text-xs font-bold py-2 px-3">
+            <option :value="10">10 抽對決</option>
+            <option :value="30">30 抽對決</option>
+            <option :value="50">50 抽對決</option>
+            <option :value="100">100 抽對決</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 模式 A: 轉蛋歐氣 PK -->
+      <template v-if="pkMode === 'gacha'">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1">
+          <!-- 玩家 A -->
+          <div class="epic-panel p-5 flex flex-col gap-3" :class="{ 'pk-winner-card': pkGachaResult && pkGachaResult.winner === 'A' }">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 font-display text-[10px] font-black text-rose-300">PLAYER A</span>
+                <input v-model="pkPlayerA" class="dark-input px-2.5 py-1 text-sm font-black w-32" />
+              </div>
+              <span v-if="pkGachaResult && pkGachaResult.winner === 'A'" class="px-3 py-1 rounded-full bg-yellow-400 text-slate-950 font-display text-xs font-black animate-bounce">👑 WINNER</span>
+            </div>
+
+            <div v-if="pkGachaResult" class="grid grid-cols-2 gap-2">
+              <div class="glass-well p-3 text-center">
+                <div class="text-[10px] text-slate-400">歐皇大獎數</div>
+                <div class="text-2xl font-black font-display text-yellow-300">{{ pkGachaResult.a.luckyCount }}</div>
+              </div>
+              <div class="glass-well p-3 text-center">
+                <div class="text-[10px] text-sky-300">總估值 (❄️雪花)</div>
+                <div class="text-2xl font-black font-display text-sky-300">{{ pkGachaResult.a.snowflakes.toLocaleString() }}</div>
+              </div>
+            </div>
+
+            <div class="glass-well p-3 flex-1 min-h-[200px] max-h-[320px] overflow-y-auto space-y-1.5 text-xs">
+              <div v-if="!pkGachaResult" class="h-full flex items-center justify-center text-slate-500">點擊下方「開始 PK 對決」開戰！</div>
+              <div v-else v-for="(it, idx) in pkGachaResult.a.topItems" :key="idx"
+                   class="flex items-center justify-between px-2.5 py-1.5 rounded-lg"
+                   :class="it.isLucky ? 'bg-amber-500/20 border border-amber-400/45 text-amber-100 font-bold' : 'bg-white/5 text-slate-200'">
+                <div class="flex items-center gap-2 min-w-0">
+                  <img :src="it.icon" class="w-5 h-5 object-contain shrink-0" />
+                  <span class="truncate">{{ it.name }}</span>
+                </div>
+                <span class="font-mono text-sky-300 shrink-0">❄️{{ it.value }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 玩家 B -->
+          <div class="epic-panel p-5 flex flex-col gap-3" :class="{ 'pk-winner-card': pkGachaResult && pkGachaResult.winner === 'B' }">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 font-display text-[10px] font-black text-sky-300">PLAYER B</span>
+                <input v-model="pkPlayerB" class="dark-input px-2.5 py-1 text-sm font-black w-32" />
+              </div>
+              <span v-if="pkGachaResult && pkGachaResult.winner === 'B'" class="px-3 py-1 rounded-full bg-yellow-400 text-slate-950 font-display text-xs font-black animate-bounce">👑 WINNER</span>
+            </div>
+
+            <div v-if="pkGachaResult" class="grid grid-cols-2 gap-2">
+              <div class="glass-well p-3 text-center">
+                <div class="text-[10px] text-slate-400">歐皇大獎數</div>
+                <div class="text-2xl font-black font-display text-yellow-300">{{ pkGachaResult.b.luckyCount }}</div>
+              </div>
+              <div class="glass-well p-3 text-center">
+                <div class="text-[10px] text-sky-300">總估值 (❄️雪花)</div>
+                <div class="text-2xl font-black font-display text-sky-300">{{ pkGachaResult.b.snowflakes.toLocaleString() }}</div>
+              </div>
+            </div>
+
+            <div class="glass-well p-3 flex-1 min-h-[200px] max-h-[320px] overflow-y-auto space-y-1.5 text-xs">
+              <div v-if="!pkGachaResult" class="h-full flex items-center justify-center text-slate-500">使用當前機台「{{ activePool.shortName }}」進行公平對決</div>
+              <div v-else v-for="(it, idx) in pkGachaResult.b.topItems" :key="idx"
+                   class="flex items-center justify-between px-2.5 py-1.5 rounded-lg"
+                   :class="it.isLucky ? 'bg-amber-500/20 border border-amber-400/45 text-amber-100 font-bold' : 'bg-white/5 text-slate-200'">
+                <div class="flex items-center gap-2 min-w-0">
+                  <img :src="it.icon" class="w-5 h-5 object-contain shrink-0" />
+                  <span class="truncate">{{ it.name }}</span>
+                </div>
+                <span class="font-mono text-sky-300 shrink-0">❄️{{ it.value }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button @click="runGachaPk" class="btn-cyber w-full py-4 text-base">
+          ⚔️ 開始 {{ pkPullCount }} 連抽歐氣對決！（{{ activePool.shortName }}）
+        </button>
+      </template>
+
+      <!-- 模式 B: 神匠衝卷 PK -->
+      <template v-else>
+        <div class="cyber-panel p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span>對決裝備：<strong class="text-white">{{ currentForgeItem?.name }}</strong> · 使用卷軸：<strong class="text-amber-300">{{ selectedScroll?.name || '請先至鍛造所選卷軸 (預設60%)' }}</strong></span>
+          <button @click="resetForgePk" class="btn-ghost px-3 py-1.5 text-xs">🔄 重置雙方裝備</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1">
+          <div v-for="side in ['a', 'b']" :key="side" class="epic-panel p-5 flex flex-col gap-3"
+               :class="{ 'pk-winner-card': pkForgeWinner === side }">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-black text-base" :class="side === 'a' ? 'text-rose-300' : 'text-sky-300'">
+                {{ side === 'a' ? pkPlayerA : pkPlayerB }}
+              </span>
+              <span v-if="pkForgeWinner === side" class="px-3 py-0.5 rounded-full bg-yellow-400 text-slate-950 font-display text-xs font-black">👑 WINNER</span>
+              <span v-else-if="pkForgeState[side].destroyed" class="px-2.5 py-0.5 rounded bg-rose-600 text-white text-xs font-black">💥 爆裝陣亡</span>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <div class="forge-equip-slot p-2 shrink-0" :class="pkForgeState[side].success >= 5 ? 'tier-legend' : (pkForgeState[side].success >= 3 ? 'tier-epic' : '')">
+                <img v-if="currentForgeItem?.image" :src="currentForgeItem.image" class="w-11 h-11 object-contain" />
+                <span v-else class="text-3xl">⚔️</span>
+              </div>
+              <div class="flex-1">
+                <div class="text-2xl font-black font-display text-amber-300">+{{ pkForgeState[side].success }}</div>
+                <div class="text-xs text-slate-400 mt-0.5">失敗 {{ pkForgeState[side].fail }} · 剩餘 {{ pkForgeState[side].remaining }} 卷</div>
+                <div class="flex items-center gap-1 mt-2">
+                  <div v-for="i in (currentForgeItem?.maxSlots || 7)" :key="i" class="flex-1 h-2 rounded-sm"
+                       :class="i <= pkForgeState[side].success ? 'bg-amber-400' : (i <= pkForgeState[side].success + pkForgeState[side].fail ? 'bg-slate-600' : 'bg-white/15')"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-well p-2.5 h-32 overflow-y-auto space-y-1 font-mono text-[11px]">
+              <div v-for="(lg, i) in pkForgeState[side].logs" :key="i"
+                   :class="lg.type === 'success' ? 'text-emerald-300' : (lg.type === 'broken' ? 'text-rose-400 font-bold' : 'text-slate-400')">
+                {{ lg.text }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button @click="stepForgePk(false)" class="btn-cyber is-cyan py-3.5 text-sm">⚡ 雙方同步衝 1 張卷軸！</button>
+          <button @click="stepForgePk(true)" class="btn-cyber py-3.5 text-sm">🔥 一鍵衝到底分勝負！</button>
+        </div>
+      </template>
+    </section>
+
+    <!-- ========================================================================
+         場景 5: 榮耀殿堂 (神裝展示櫃 / 全卡池圖鑑收集冊 / 稱號成就系統)
+         ======================================================================== -->
+    <section v-if="currentView === 'hall'" class="flex-1 p-4 sm:p-6 flex flex-col gap-4 animate-scale-in">
+      <div class="cyber-panel p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="font-display text-[10px] font-black tracking-widest text-yellow-400">HALL OF FAME // ARCHIVE</div>
+          <h2 class="text-xl sm:text-2xl font-black text-white">🏆 榮耀殿堂</h2>
+        </div>
+
+        <div class="inline-flex p-1 rounded-xl bg-white/5 border border-white/10 flex-wrap gap-1">
+          <button @click="hallTab = 'showcase'" class="px-3.5 py-1.5 rounded-lg text-xs font-black cursor-pointer transition-all" :class="hallTab === 'showcase' ? 'bg-amber-400 text-slate-950' : 'text-slate-300'">
+            🏛️ 神裝展示櫃 ({{ hallOfFame.length }})
+          </button>
+          <button @click="hallTab = 'pokedex'" class="px-3.5 py-1.5 rounded-lg text-xs font-black cursor-pointer transition-all" :class="hallTab === 'pokedex' ? 'bg-sky-400 text-slate-950' : 'text-slate-300'">
+            📖 轉蛋圖鑑 ({{ discoveredCount }}/{{ totalUniquePoolItems }})
+          </button>
+          <button @click="hallTab = 'achievements'" class="px-3.5 py-1.5 rounded-lg text-xs font-black cursor-pointer transition-all" :class="hallTab === 'achievements' ? 'bg-purple-400 text-slate-950' : 'text-slate-300'">
+            🏅 稱號成就 ({{ unlockedAchievements.length }}/{{ achievementDefs.length }})
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: 神裝展示櫃 -->
+      <div v-if="hallTab === 'showcase'" class="flex-1 flex flex-col gap-3">
+        <div v-if="hallOfFame.length === 0" class="cyber-panel flex-1 flex flex-col items-center justify-center p-10 text-center">
+          <span class="text-5xl mb-3">🏛️</span>
+          <h3 class="text-lg font-black text-white">神裝展示櫃目前空空如也</h3>
+          <p class="text-xs text-slate-400 mt-1">前往「神匠鍛造所」衝出神裝後，點擊「🏛️ 收入展示櫃」即可永久收藏！</p>
+          <button @click="currentView = 'forge'" class="btn-cyber is-cyan px-6 py-2.5 text-xs mt-4">前往神匠鍛造所 →</button>
+        </div>
+
+        <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div v-for="(eq, idx) in hallOfFame" :key="eq.uid" class="epic-panel p-4 flex flex-col gap-3" :class="{ 'god-aura-card': eq.successCount >= 5 }">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-12 h-12 rounded-xl bg-slate-950/80 border border-amber-400/50 flex items-center justify-center shrink-0 p-1.5">
+                  <img v-if="eq.image" :src="eq.image" class="w-9 h-9 object-contain" />
+                  <span v-else class="text-2xl">{{ eq.icon || '⚔️' }}</span>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-black text-white truncate">{{ eq.name }}</div>
+                  <div class="text-[11px] text-amber-300 font-bold">{{ eq.tierLabel }} · 成功 {{ eq.successCount }} / 失敗 {{ eq.failCount }}</div>
+                </div>
+              </div>
+              <button @click="removeFromHallOfFame(idx)" class="text-slate-500 hover:text-rose-400 text-xs font-bold cursor-pointer">✕</button>
+            </div>
+
+            <div class="glass-well p-2.5 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
+              <div v-for="(val, k) in eq.currentStats" :key="k" class="flex justify-between">
+                <span class="text-slate-400">{{ getStatName(k) }}</span>
+                <span class="font-mono font-bold text-white">{{ val }}<span v-if="eq.bonusStats[k]" class="text-emerald-400 ml-0.5">(+{{ eq.bonusStats[k] }})</span></span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1">
+              <span>收藏時間 {{ eq.savedAt }}</span>
+              <button @click="loadFromHallOfFame(eq)" class="text-sky-300 hover:text-white font-bold cursor-pointer">載入至鐵砧 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: 全卡池轉蛋圖鑑收集冊 -->
+      <div v-if="hallTab === 'pokedex'" class="flex-1 flex flex-col gap-3">
+        <!-- 總進度條 + 切換機台 -->
+        <div class="cyber-panel p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-black text-white">全官方卡池圖鑑總收集度：<strong class="text-sky-300 font-display">{{ discoveredCount }} / {{ totalUniquePoolItems }} ({{ totalUniquePoolItems ? Math.round((discoveredCount / totalUniquePoolItems) * 100) : 0 }}%)</strong></span>
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+              <button v-for="p in allPools" :key="p.id" @click="pokedexPoolId = p.id"
+                      class="px-2.5 py-1 rounded-lg text-[11px] font-bold border shrink-0 cursor-pointer"
+                      :class="pokedexPoolId === p.id ? 'bg-sky-400 text-slate-950 border-sky-300 font-black' : 'bg-white/5 text-slate-300 border-white/10'">
+                {{ p.shortName }} ({{ getPoolDiscoveredCount(p) }}/{{ p.items.length }})
+              </button>
+            </div>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-sky-400 via-amber-400 to-yellow-300 transition-all duration-500"
+                 :style="{ width: (totalUniquePoolItems ? (discoveredCount / totalUniquePoolItems) * 100 : 0) + '%' }"></div>
+          </div>
+        </div>
+
+        <div class="cyber-panel p-4 flex-1 overflow-y-auto">
+          <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5">
+            <div v-for="item in activePokedexPool.items" :key="item.name"
+                 class="dex-card"
+                 :class="[isItemDiscovered(item.name) ? 'is-found' : 'is-locked', { 'is-lucky': item.isLucky }]">
+              <span v-if="item.isLucky" class="absolute top-1 right-1 text-[10px]">👑</span>
+              <img :src="item.icon" :alt="item.name" class="w-10 h-10 object-contain my-1" loading="lazy" />
+              <div class="text-[10px] font-bold leading-tight line-clamp-2" :class="isItemDiscovered(item.name) ? 'text-white' : 'text-slate-500'">
+                {{ isItemDiscovered(item.name) ? item.name : '？？？' }}
+              </div>
+              <div class="text-[9px] font-mono text-slate-400">{{ (item.weight * 100).toFixed(4) }}%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: 楓之谷稱號成就系統 -->
+      <div v-if="hallTab === 'achievements'" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+        <div v-for="ach in achievementDefs" :key="ach.id"
+             class="cyber-panel p-4 flex items-center justify-between gap-3 transition-all"
+             :class="isAchievementUnlocked(ach.id) ? 'border-amber-400/50 bg-amber-500/8' : 'opacity-60'">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0"
+                 :class="isAchievementUnlocked(ach.id) ? 'bg-amber-400/20 border border-amber-400/50' : 'bg-white/5 border border-white/10 grayscale'">
+              {{ ach.icon }}
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm font-black text-white flex items-center gap-1.5">
+                <span>{{ ach.title }}</span>
+                <span v-if="equippedTitle === ach.title" class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[9px] font-black">配戴中</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5">{{ ach.desc }}</div>
+            </div>
+          </div>
+          <button v-if="isAchievementUnlocked(ach.id)" @click="equipTitle(ach.title)"
+                  class="btn-ghost px-3 py-1.5 text-[11px] shrink-0"
+                  :class="equippedTitle === ach.title ? 'border-amber-400 text-amber-300' : ''">
+            {{ equippedTitle === ach.title ? '卸下' : '配戴' }}
+          </button>
+          <span v-else class="text-[10px] font-mono text-slate-500 shrink-0">未解鎖</span>
+        </div>
+      </div>
+    </section>
+
   </div>
 
   <!-- ================= 右側滑出抽屜 (背包 / 統計 / 官方機率表) ================= -->
@@ -828,19 +1137,20 @@
 
         <!-- 抽屜 1: 背包 -->
         <template v-if="drawerTab === 'inventory'">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 flex-1">
-              <select v-model="inventoryFilter" class="dark-select text-xs font-bold py-1.5 px-2.5 flex-1">
+          <div class="flex items-center justify-between gap-1.5 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-1">
+              <select v-model="inventoryFilter" class="dark-select text-xs font-bold py-1.5 px-2 flex-1">
                 <option value="all">全部道具</option>
                 <option value="lucky">★ 僅歐皇 (≤0.09%)</option>
               </select>
-              <select v-model="inventorySort" class="dark-select text-xs font-bold py-1.5 px-2.5 flex-1">
+              <select v-model="inventorySort" class="dark-select text-xs font-bold py-1.5 px-2 flex-1">
                 <option value="count">依數量</option>
                 <option value="rate">依稀有度</option>
                 <option value="name">依名稱</option>
               </select>
             </div>
-            <button @click="clearInventory" class="btn-ghost px-3 py-1.5 text-xs text-rose-300 border-rose-500/30">清空</button>
+            <button @click="sellDuplicateInventory" class="btn-ghost px-2.5 py-1.5 text-[11px] text-sky-300 border-sky-400/40" title="保留各 1 件，其餘重複道具賣出換取模擬雪花">❄️ 賣重複</button>
+            <button @click="clearInventory" class="btn-ghost px-2.5 py-1.5 text-[11px] text-rose-300 border-rose-500/30">清空</button>
           </div>
 
           <div class="glass-well p-3 flex-1 min-h-[260px]">
@@ -868,15 +1178,45 @@
               <img :src="activeInspectItem.icon" :alt="activeInspectItem.name" class="w-9 h-9 object-contain shrink-0" />
               <div class="min-w-0">
                 <div class="text-sm font-bold text-white truncate">{{ activeInspectItem.name }}</div>
-                <div class="text-[11px] text-slate-400">官方機率 <strong class="text-emerald-400 font-mono">{{ (activeInspectItem.weight * 100).toFixed(6) }}%</strong></div>
+                <div class="text-[11px] text-slate-400">
+                  機率 <strong class="text-emerald-400 font-mono">{{ (activeInspectItem.weight * 100).toFixed(5) }}%</strong>
+                  · 估價 <strong class="text-sky-300 font-mono">❄️{{ getItemSnowflakeValue(activeInspectItem.weight) }}</strong>
+                </div>
               </div>
             </div>
             <div class="text-amber-300 font-display font-black text-sm shrink-0">× {{ activeInspectItem.count }}</div>
           </div>
         </template>
 
-        <!-- 抽屜 2: 統計 -->
+        <!-- 抽屜 2: 統計與雪花損益 -->
         <template v-if="drawerTab === 'stats'">
+          <!-- 雪花損益回本儀表板 -->
+          <div class="p-3.5 rounded-xl border flex flex-col gap-2"
+               :class="snowflakeNetPL >= 0 ? 'bg-emerald-500/12 border-emerald-400/45' : 'bg-rose-500/12 border-rose-400/40'">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black" :class="snowflakeNetPL >= 0 ? 'text-emerald-300' : 'text-rose-300'">
+                {{ snowflakeNetPL >= 0 ? '📈 歐皇大賺回本中！' : '📉 非洲血虧警告！' }}
+              </span>
+              <span class="font-display text-xs font-black" :class="snowflakeNetPL >= 0 ? 'text-emerald-300' : 'text-rose-300'">
+                {{ snowflakeNetPL >= 0 ? '+' : '' }}{{ snowflakeNetPL.toLocaleString() }} ❄️
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[10px] font-mono text-center">
+              <div class="p-1.5 rounded bg-black/35">
+                <div class="text-slate-400">抽獎成本</div>
+                <div class="text-white font-bold">❄️{{ (totalPulls * 30).toLocaleString() }}</div>
+              </div>
+              <div class="p-1.5 rounded bg-black/35">
+                <div class="text-slate-400">背包估值</div>
+                <div class="text-sky-300 font-bold">❄️{{ inventorySnowflakeValue.toLocaleString() }}</div>
+              </div>
+              <div class="p-1.5 rounded bg-black/35">
+                <div class="text-slate-400">已變現錢包</div>
+                <div class="text-amber-300 font-bold">❄️{{ walletSnowflakes.toLocaleString() }}</div>
+              </div>
+            </div>
+          </div>
+
           <div class="grid grid-cols-2 gap-2.5">
             <div class="glass-well p-3">
               <div class="text-[11px] text-slate-400 font-bold">總抽取次數</div>
@@ -1102,6 +1442,68 @@
         <p class="text-[11px] text-center text-slate-300">
           {{ chaseResult.pulls <= 50 ? '🔥 歐皇附體！這運氣建議直接去買樂透！' : (chaseResult.pulls <= 500 ? '✨ 手氣不錯，還在荷包承受範圍內！' : '💸 荷包君已陣亡... 還好是在模擬器裡抽的！') }}
         </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 鍛造目標模擬：「自動衝到神裝為止」彈窗 ================= -->
+  <div v-if="autoForgeModalOpen"
+       class="fixed inset-0 bg-slate-950/84 backdrop-blur-md flex items-center justify-center z-50 p-3 sm:p-4 animate-fade-in"
+       @click.self="autoForgeModalOpen = false">
+    <div class="epic-panel max-w-md w-full p-5 animate-scale-in flex flex-col gap-4 font-tc">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="font-display text-[10px] font-black text-sky-400 uppercase tracking-widest">AUTO FORGE SIMULATOR</div>
+          <h3 class="text-base font-black text-white">⚡ 自動衝到神裝為止</h3>
+        </div>
+        <button @click="autoForgeModalOpen = false" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="glass-well p-3 flex items-center gap-3">
+        <img v-if="currentForgeItem?.image" :src="currentForgeItem.image" class="w-10 h-10 object-contain shrink-0" />
+        <div class="min-w-0">
+          <div class="text-sm font-black text-white truncate">{{ currentForgeItem?.baseName || currentForgeItem?.name }}</div>
+          <div class="text-[11px] text-amber-300 truncate">卷軸：{{ selectedScroll?.name || '請先選擇卷軸' }} ({{ selectedScroll?.successRate || 0 }}%)</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label class="text-xs font-bold text-slate-300">設定目標過卷數（最高 {{ currentForgeItem?.maxSlots || 7 }} 卷）：</label>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button v-for="t in [3, 5, 7, currentForgeItem?.maxSlots || 7].filter((v,i,a)=>v <= (currentForgeItem?.maxSlots || 7) && a.indexOf(v)===i)"
+                  :key="t" @click="autoForgeTarget = t"
+                  class="px-3 py-1.5 rounded-lg text-xs font-black font-display border cursor-pointer"
+                  :class="autoForgeTarget === t ? 'bg-sky-400 text-slate-950 border-sky-300' : 'bg-white/5 text-slate-200 border-white/10'">
+            +{{ t }} {{ t === currentForgeItem?.maxSlots ? '(全過)' : '' }}
+          </button>
+        </div>
+      </div>
+
+      <button @click="runAutoForgeSimulation" :disabled="!selectedScroll" class="btn-cyber is-cyan w-full py-3 text-sm">
+        ⚡ 開始高速自動衝裝直到 +{{ autoForgeTarget }}！
+      </button>
+
+      <div v-if="autoForgeResult" class="glass-well p-4 flex flex-col gap-3 animate-scale-in">
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-2 rounded-lg bg-white/5">
+            <div class="text-[10px] text-slate-400">消耗底材</div>
+            <div class="text-base font-black text-white font-display">{{ autoForgeResult.equipsUsed.toLocaleString() }}</div>
+          </div>
+          <div class="p-2 rounded-lg bg-rose-500/15 border border-rose-400/30">
+            <div class="text-[10px] text-rose-300">爆裝次數</div>
+            <div class="text-base font-black text-rose-300 font-display">{{ autoForgeResult.brokenCount.toLocaleString() }}</div>
+          </div>
+          <div class="p-2 rounded-lg bg-amber-500/15 border border-amber-400/30">
+            <div class="text-[10px] text-amber-300">消耗卷軸</div>
+            <div class="text-base font-black text-yellow-300 font-display">{{ autoForgeResult.scrollsUsed.toLocaleString() }}</div>
+          </div>
+        </div>
+        <div class="text-xs text-center" :class="autoForgeResult.hit ? 'text-emerald-300 font-bold' : 'text-rose-300'">
+          {{ autoForgeResult.hit ? `🎉 成功鍛造出 +${autoForgeResult.finalSuccess} 神裝！(模擬花費約 ❄️${(autoForgeResult.scrollsUsed * 25 + autoForgeResult.equipsUsed * 50).toLocaleString()})` : '💀 超過 50,000 件底材仍未達成目標，建議降低目標或換高機率卷軸！' }}
+        </div>
+        <button v-if="autoForgeResult.hit" @click="applyAutoForgeResultToAnvil" class="btn-cyber w-full py-2.5 text-xs">
+          🔨 將這件 +{{ autoForgeResult.finalSuccess }} 神裝套用到鐵砧！
+        </button>
       </div>
     </div>
   </div>
@@ -2341,6 +2743,393 @@ createApp({
       });
     }
 
+    // =========================================================================
+    // v9 六大全新玩法系統：自動衝裝 / 神裝展示櫃 / 圖鑑收集冊 / 稱號成就 / PK 對決 / 雪花損益
+    // =========================================================================
+
+    // --- 6. 模擬雪花經濟與損益表 ---
+    const walletSnowflakes = ref(Number(localStorage.getItem('artale_snowflakes') || 0));
+    function getItemSnowflakeValue(weight) {
+      if (weight <= 0.0005) return 3500;
+      if (weight <= 0.0009) return 1800;
+      if (weight <= 0.005) return 450;
+      if (weight <= 0.02) return 120;
+      if (weight <= 0.08) return 35;
+      return 10;
+    }
+    const inventorySnowflakeValue = computed(() => {
+      return inventory.value.reduce((sum, it) => sum + getItemSnowflakeValue(it.weight) * it.count, 0);
+    });
+    const snowflakeNetPL = computed(() => {
+      return (inventorySnowflakeValue.value + walletSnowflakes.value) - (totalPulls.value * 30);
+    });
+    function sellDuplicateInventory() {
+      let earned = 0;
+      let soldCount = 0;
+      inventory.value.forEach(it => {
+        if (it.count > 1) {
+          const extra = it.count - 1;
+          earned += extra * getItemSnowflakeValue(it.weight);
+          soldCount += extra;
+          it.count = 1;
+        }
+      });
+      if (soldCount === 0) {
+        triggerBroadcast('背包目前沒有重複道具可出售（每種會自動保留 1 件收藏）！');
+        return;
+      }
+      walletSnowflakes.value += earned;
+      localStorage.setItem('artale_snowflakes', String(walletSnowflakes.value));
+      saveData();
+      playCoin();
+      triggerBroadcast(`自由市場變現成功！售出 ${soldCount} 件重複道具，獲得 ❄️ ${earned.toLocaleString()} 雪花！`);
+    }
+
+    // --- 2. 個人神裝展示櫃 (Hall of Fame) ---
+    const hallTab = ref('showcase');
+    const hallOfFame = ref([]);
+    try {
+      const savedHall = JSON.parse(localStorage.getItem('artale_hall_of_fame') || '[]');
+      if (Array.isArray(savedHall)) hallOfFame.value = savedHall;
+    } catch (e) {}
+
+    function saveHallStorage() {
+      try { localStorage.setItem('artale_hall_of_fame', JSON.stringify(hallOfFame.value)); } catch (e) {}
+    }
+    function saveToHallOfFame() {
+      const it = currentForgeItem.value;
+      if (!it || it.isDestroyed) return;
+      const snap = {
+        uid: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        id: it.id,
+        name: it.name,
+        baseName: it.baseName || it.name,
+        image: it.image,
+        icon: it.icon,
+        category: it.category,
+        categoryName: it.categoryName,
+        reqLevel: it.reqLevel,
+        reqJob: it.reqJob,
+        maxSlots: it.maxSlots,
+        remainingSlots: it.remainingSlots,
+        successCount: it.successCount,
+        failCount: it.failCount,
+        tierLabel: equipTierInfo.value.label,
+        baseStats: JSON.parse(JSON.stringify(it.baseStats || it.currentStats || {})),
+        currentStats: JSON.parse(JSON.stringify(it.currentStats || {})),
+        bonusStats: JSON.parse(JSON.stringify(it.bonusStats || {})),
+        savedAt: new Date().toLocaleString('zh-TW', { hour12: false })
+      };
+      hallOfFame.value.unshift(snap);
+      if (hallOfFame.value.length > 30) hallOfFame.value.pop();
+      saveHallStorage();
+      playNormalWin();
+      triggerBroadcast(`神裝「${snap.name}」已永久收藏至個人榮耀殿堂展示櫃！`);
+    }
+    function removeFromHallOfFame(idx) {
+      hallOfFame.value.splice(idx, 1);
+      saveHallStorage();
+    }
+    function loadFromHallOfFame(eq) {
+      currentForgeItem.value = {
+        ...JSON.parse(JSON.stringify(eq)),
+        isDestroyed: false
+      };
+      currentView.value = 'forge';
+      triggerBroadcast(`已從展示櫃載入神裝「${eq.name}」至全息鐵砧！`);
+    }
+
+    // --- 3. 全卡池轉蛋圖鑑收集冊 (Collection Pokédex) ---
+    const pokedexPoolId = ref(selectedPoolId.value);
+    const discoveredSet = ref(new Set());
+    try {
+      const savedDex = JSON.parse(localStorage.getItem('artale_discovered_items') || '[]');
+      if (Array.isArray(savedDex)) savedDex.forEach(n => discoveredSet.value.add(n));
+    } catch (e) {}
+
+    function syncDiscoveredFromInventory() {
+      let changed = false;
+      inventory.value.forEach(it => {
+        if (!discoveredSet.value.has(it.name)) {
+          discoveredSet.value.add(it.name);
+          changed = true;
+        }
+      });
+      if (changed) {
+        discoveredSet.value = new Set(discoveredSet.value);
+        try { localStorage.setItem('artale_discovered_items', JSON.stringify(Array.from(discoveredSet.value))); } catch (e) {}
+      }
+    }
+    watch(inventory, syncDiscoveredFromInventory, { deep: true, immediate: true });
+
+    const activePokedexPool = computed(() => {
+      return allPools.value.find(p => p.id === pokedexPoolId.value) || allPools.value[0];
+    });
+    const totalUniquePoolItems = computed(() => {
+      const s = new Set();
+      allPools.value.forEach(p => p.items.forEach(i => s.add(i.name)));
+      return s.size;
+    });
+    const discoveredCount = computed(() => {
+      const s = new Set();
+      allPools.value.forEach(p => p.items.forEach(i => {
+        if (discoveredSet.value.has(i.name)) s.add(i.name);
+      }));
+      return s.size;
+    });
+    function isItemDiscovered(name) {
+      return discoveredSet.value.has(name);
+    }
+    function getPoolDiscoveredCount(pool) {
+      return pool.items.filter(i => discoveredSet.value.has(i.name)).length;
+    }
+
+    // --- 4. 楓之谷稱號 & 成就系統 ---
+    const achievementDefs = [
+      { id: 'first_pull', icon: '🎰', title: '初入自由市場', desc: '完成人生第一次轉蛋召喚' },
+      { id: 'one_shot', icon: '⚡', title: '一發入魂', desc: '累計 10 抽內就抽中 0.09% 歐皇大獎' },
+      { id: 'lucky_1', icon: '👑', title: '歐皇降臨', desc: '累計抽中 1 次 ≤0.09% 極限大獎' },
+      { id: 'lucky_5', icon: '🌟', title: '天選之人', desc: '累計抽中 5 次 ≤0.09% 極限大獎' },
+      { id: 'africa_200', icon: '🗿', title: '非洲酋長', desc: '累計 200 抽以上仍未出歐皇大獎' },
+      { id: 'whale_10k', icon: '💎', title: '課長大人', desc: '累計模擬花費突破 NT$ 10,000' },
+      { id: 'forge_1', icon: '🔨', title: '神匠學徒', desc: '首次成功衝過 1 張裝備卷軸' },
+      { id: 'forge_5', icon: '🔥', title: '神匠傳人', desc: '單件裝備成功強化至 +5 以上' },
+      { id: 'forge_7', icon: '🏆', title: '傳說鍛造師', desc: '單件裝備成功強化至 +7 以上' },
+      { id: 'boom_3', icon: '💥', title: '爆裝達人', desc: '累計因詛咒卷軸炸毀 3 件裝備' }
+    ];
+    const unlockedAchievements = ref([]);
+    const equippedTitle = ref(localStorage.getItem('artale_equipped_title') || '');
+    const achievementToast = ref(null);
+    const brokenTotalCount = ref(Number(localStorage.getItem('artale_broken_count') || 0));
+    let achToastTimer = null;
+    try {
+      const savedAch = JSON.parse(localStorage.getItem('artale_achievements') || '[]');
+      if (Array.isArray(savedAch)) unlockedAchievements.value = savedAch;
+    } catch (e) {}
+
+    function isAchievementUnlocked(id) {
+      return unlockedAchievements.value.includes(id);
+    }
+    function unlockAchievement(id) {
+      if (unlockedAchievements.value.includes(id)) return;
+      const def = achievementDefs.find(a => a.id === id);
+      if (!def) return;
+      unlockedAchievements.value.push(id);
+      try { localStorage.setItem('artale_achievements', JSON.stringify(unlockedAchievements.value)); } catch (e) {}
+      if (!equippedTitle.value) {
+        equippedTitle.value = def.title;
+        localStorage.setItem('artale_equipped_title', def.title);
+      }
+      achievementToast.value = def;
+      playLuckyWin();
+      clearTimeout(achToastTimer);
+      achToastTimer = setTimeout(() => { achievementToast.value = null; }, 4500);
+    }
+    function equipTitle(title) {
+      equippedTitle.value = equippedTitle.value === title ? '' : title;
+      localStorage.setItem('artale_equipped_title', equippedTitle.value);
+    }
+
+    function evaluateAchievements() {
+      if (totalPulls.value >= 1) unlockAchievement('first_pull');
+      if (luckyPullsCount.value >= 1) unlockAchievement('lucky_1');
+      if (luckyPullsCount.value >= 1 && totalPulls.value <= 10) unlockAchievement('one_shot');
+      if (luckyPullsCount.value >= 5) unlockAchievement('lucky_5');
+      if (totalPulls.value >= 200 && luckyPullsCount.value === 0) unlockAchievement('africa_200');
+      if (totalPulls.value * ticketPriceNtd.value >= 10000) unlockAchievement('whale_10k');
+      const sc = currentForgeItem.value ? (currentForgeItem.value.successCount || 0) : 0;
+      if (sc >= 1) unlockAchievement('forge_1');
+      if (sc >= 5) unlockAchievement('forge_5');
+      if (sc >= 7) unlockAchievement('forge_7');
+      if (brokenTotalCount.value >= 3) unlockAchievement('boom_3');
+    }
+    watch([totalPulls, luckyPullsCount], evaluateAchievements);
+    watch(forgeEffect, (val) => {
+      if (val === 'broken') {
+        brokenTotalCount.value++;
+        localStorage.setItem('artale_broken_count', String(brokenTotalCount.value));
+      }
+      if (val) evaluateAchievements();
+    });
+
+    // --- 1. 鍛造「自動衝到神裝為止」模擬器 ---
+    const autoForgeModalOpen = ref(false);
+    const autoForgeTarget = ref(5);
+    const autoForgeResult = ref(null);
+
+    function openAutoForgeModal() {
+      const maxS = (currentForgeItem.value && currentForgeItem.value.maxSlots) || 7;
+      autoForgeTarget.value = Math.min(5, maxS);
+      autoForgeResult.value = null;
+      autoForgeModalOpen.value = true;
+    }
+    function runAutoForgeSimulation() {
+      const it = currentForgeItem.value;
+      const sc = selectedScroll.value;
+      if (!it || !sc) return;
+      const maxS = it.maxSlots || 7;
+      const target = Math.min(autoForgeTarget.value, maxS);
+      let equipsUsed = 0;
+      let brokenCount = 0;
+      let scrollsUsed = 0;
+      let hit = false;
+      let finalSuccess = 0;
+      let finalFail = 0;
+      let finalRemaining = maxS;
+
+      for (let attempt = 0; attempt < 50000; attempt++) {
+        equipsUsed++;
+        let succ = 0, fail = 0, rem = maxS, broken = false;
+        while (rem > 0 && succ < target && !broken) {
+          // 若剩餘卷數已經不可能達成目標，直接換下一件底材
+          if (succ + rem < target) break;
+          scrollsUsed++;
+          rem--;
+          const roll = Math.random() * 100;
+          if (roll < sc.successRate) {
+            succ++;
+          } else {
+            fail++;
+            if (sc.curseRate > 0 && Math.random() * 100 < sc.curseRate) {
+              broken = true;
+              brokenCount++;
+            }
+          }
+        }
+        if (succ >= target && !broken) {
+          hit = true;
+          finalSuccess = succ;
+          finalFail = fail;
+          finalRemaining = rem;
+          break;
+        }
+      }
+      autoForgeResult.value = { equipsUsed, brokenCount, scrollsUsed, hit, finalSuccess, finalFail, finalRemaining };
+      if (hit) playLuckyWin();
+    }
+    function applyAutoForgeResultToAnvil() {
+      const res = autoForgeResult.value;
+      const it = currentForgeItem.value;
+      const sc = selectedScroll.value;
+      if (!res || !res.hit || !it || !sc) return;
+      const base = JSON.parse(JSON.stringify(it.baseStats || it.currentStats || {}));
+      const bonus = {};
+      const curr = JSON.parse(JSON.stringify(base));
+      if (sc.stats) {
+        Object.entries(sc.stats).forEach(([k, v]) => {
+          bonus[k] = v * res.finalSuccess;
+          curr[k] = (curr[k] || 0) + bonus[k];
+        });
+      }
+      const bName = it.baseName || it.name.replace(/\s*\(\+\d+\)$/, '');
+      currentForgeItem.value = {
+        ...it,
+        baseName: bName,
+        name: `${bName} (+${res.finalSuccess})`,
+        isDestroyed: false,
+        successCount: res.finalSuccess,
+        failCount: res.finalFail,
+        remainingSlots: res.finalRemaining,
+        baseStats: base,
+        currentStats: curr,
+        bonusStats: bonus
+      };
+      autoForgeModalOpen.value = false;
+      evaluateAchievements();
+      triggerBroadcast(`自動鍛造完成！耗費 ${res.equipsUsed} 件底材、${res.scrollsUsed} 張卷軸，打造出「${currentForgeItem.value.name}」！`);
+    }
+
+    // --- 5. 實況／朋友歐氣 PK 對決模式 ---
+    const pkMode = ref('gacha');
+    const pkPullCount = ref(50);
+    const pkPlayerA = ref('玩家 A');
+    const pkPlayerB = ref('玩家 B');
+    const pkGachaResult = ref(null);
+
+    function runGachaPk() {
+      const pool = activePool.value.items;
+      const rollSide = () => {
+        let luckyCount = 0;
+        let snowflakes = 0;
+        const pulled = [];
+        for (let i = 0; i < pkPullCount.value; i++) {
+          const item = weightedRandom(pool);
+          const val = getItemSnowflakeValue(item.weight);
+          snowflakes += val;
+          if (item.isLucky) luckyCount++;
+          pulled.push({ name: item.name, icon: item.icon, isLucky: item.isLucky, value: val });
+        }
+        pulled.sort((x, y) => y.value - x.value);
+        return { luckyCount, snowflakes, topItems: pulled.slice(0, 15) };
+      };
+      const a = rollSide();
+      const b = rollSide();
+      let winner = 'DRAW';
+      if (a.snowflakes > b.snowflakes) winner = 'A';
+      else if (b.snowflakes > a.snowflakes) winner = 'B';
+      pkGachaResult.value = { a, b, winner };
+      playLuckyWin();
+      if (winner !== 'DRAW') {
+        const winName = winner === 'A' ? pkPlayerA.value : pkPlayerB.value;
+        triggerBroadcast(`⚔️ PK 對決結果出爐！「${winName}」以 ❄️${(winner === 'A' ? a.snowflakes : b.snowflakes).toLocaleString()} 雪花奪冠！`);
+      }
+    }
+
+    const pkForgeState = ref({
+      a: { success: 0, fail: 0, remaining: 7, destroyed: false, logs: [] },
+      b: { success: 0, fail: 0, remaining: 7, destroyed: false, logs: [] }
+    });
+    function resetForgePk() {
+      const slots = (currentForgeItem.value && currentForgeItem.value.maxSlots) || 7;
+      pkForgeState.value = {
+        a: { success: 0, fail: 0, remaining: slots, destroyed: false, logs: [] },
+        b: { success: 0, fail: 0, remaining: slots, destroyed: false, logs: [] }
+      };
+    }
+    const pkForgeWinner = computed(() => {
+      const { a, b } = pkForgeState.value;
+      const aDone = a.destroyed || a.remaining === 0;
+      const bDone = b.destroyed || b.remaining === 0;
+      if (!aDone || !bDone) return null;
+      const scoreA = a.destroyed ? -1 : a.success;
+      const scoreB = b.destroyed ? -1 : b.success;
+      if (scoreA > scoreB) return 'a';
+      if (scoreB > scoreA) return 'b';
+      return 'draw';
+    });
+    function stepForgePk(toEnd) {
+      const sc = selectedScroll.value || { name: '60% 卷軸', successRate: 60, curseRate: 0 };
+      const runOne = (side) => {
+        if (side.destroyed || side.remaining <= 0) return;
+        side.remaining--;
+        if (Math.random() * 100 < sc.successRate) {
+          side.success++;
+          side.logs.unshift({ type: 'success', text: `✨ 成功！目前 +${side.success}` });
+        } else {
+          side.fail++;
+          if (sc.curseRate > 0 && Math.random() * 100 < sc.curseRate) {
+            side.destroyed = true;
+            side.logs.unshift({ type: 'broken', text: `💥 受到詛咒爆裝了！` });
+          } else {
+            side.logs.unshift({ type: 'fail', text: `💨 失敗，沒有任何變化` });
+          }
+        }
+      };
+      if (toEnd) {
+        let guard = 0;
+        while (((!pkForgeState.value.a.destroyed && pkForgeState.value.a.remaining > 0) || (!pkForgeState.value.b.destroyed && pkForgeState.value.b.remaining > 0)) && guard < 30) {
+          runOne(pkForgeState.value.a);
+          runOne(pkForgeState.value.b);
+          guard++;
+        }
+        playLuckyWin();
+      } else {
+        runOne(pkForgeState.value.a);
+        runOne(pkForgeState.value.b);
+        playNormalWin();
+      }
+    }
+
     return {
       currentView,
       allPools,
@@ -2434,7 +3223,46 @@ createApp({
       activeTheme,
       equipTierInfo,
       exportForgeCardPng,
-      exportGachaCardPng
+      exportGachaCardPng,
+      // v9 六大玩法系統導出
+      walletSnowflakes,
+      getItemSnowflakeValue,
+      inventorySnowflakeValue,
+      snowflakeNetPL,
+      sellDuplicateInventory,
+      hallTab,
+      hallOfFame,
+      saveToHallOfFame,
+      removeFromHallOfFame,
+      loadFromHallOfFame,
+      pokedexPoolId,
+      activePokedexPool,
+      totalUniquePoolItems,
+      discoveredCount,
+      isItemDiscovered,
+      getPoolDiscoveredCount,
+      achievementDefs,
+      unlockedAchievements,
+      equippedTitle,
+      achievementToast,
+      isAchievementUnlocked,
+      equipTitle,
+      autoForgeModalOpen,
+      autoForgeTarget,
+      autoForgeResult,
+      openAutoForgeModal,
+      runAutoForgeSimulation,
+      applyAutoForgeResultToAnvil,
+      pkMode,
+      pkPullCount,
+      pkPlayerA,
+      pkPlayerB,
+      pkGachaResult,
+      runGachaPk,
+      pkForgeState,
+      pkForgeWinner,
+      resetForgePk,
+      stepForgePk
     };
   }
 }).mount('#app');
