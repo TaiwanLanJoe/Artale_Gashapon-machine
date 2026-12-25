@@ -13,16 +13,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 
 <!-- 引入獨立楓之谷樣式表 -->
-<link rel="stylesheet" href="style.css?v=20261124_v1">
+<link rel="stylesheet" href="style.css?v=20261225_2234">
 
 <!-- 引入獨立轉蛋機率表資料庫 -->
-<script src="pools.js?v=20261124_v1"></script>
+<script src="pools.js?v=20261225_2234"></script>
 
 <!-- 引入楓之谷 1,366 首官方背景音樂庫 -->
-<script src="bgm-data.js?v=20261124_v1"></script>
+<script src="bgm-data.js?v=20261225_2234"></script>
 
 <!-- 引入 Artale 裝備與卷軸資料庫以及經典音效系統 -->
-<script src="scroll-data.js?v=20261124_v1"></script>
+<script src="scroll-data.js?v=20261225_2234"></script>
 
 <!-- 引入 YouTube Iframe Player API -->
 <script>
@@ -71,7 +71,7 @@
           </span>
         </div>
         <p class="text-[11px] sm:text-xs text-blue-200 font-medium truncate">
-          官方完整機率庫 · 七大專屬轉蛋機台 · 原版 Maple UI
+          官方完整機率庫 · 8 大專屬轉蛋機台 · 原版 Maple UI
         </p>
       </div>
     </div>
@@ -267,7 +267,7 @@
         <div class="market-npc flex flex-col items-center group" @click="currentView = 'gacha'">
           <!-- 對話氣泡 -->
           <div class="maple-bubble mb-2 group-hover:scale-105 transition-transform">
-            <span>🎰 最新【迷你西格諾斯】寵物轉蛋已上架！點擊進入</span>
+            <span>🎰 最新【聖誕冬日】轉蛋已上架！點擊進入</span>
           </div>
           
           <!-- 轉蛋機圖示 -->
@@ -1548,7 +1548,7 @@ createApp({
   setup() {
     // 從獨立 pools.js 讀取七大官方轉蛋機台
     const allPools = ref(window.GACHA_POOLS || GACHA_POOLS);
-    const selectedPoolId = ref('mini_cygnus'); // 預設當前最新「迷你西格諾斯轉蛋券」
+    const selectedPoolId = ref('gacha_77d1a825'); // 預設當前最新「聖誕冬日轉蛋券」
 
     // 當前主場景視圖 ('market' | 'gacha' | 'forge')，預設一進入為自由市場首頁
     const currentView = ref('market');
@@ -1759,7 +1759,7 @@ createApp({
           totalPulls: totalPulls.value,
           luckyPullsCount: luckyPullsCount.value,
           inventory: inventory.value,
-          hasSeenCygnusPool: true
+          lastSeenTopPoolId: (allPools.value[0] && allPools.value[0].id) || 'gacha_77d1a825'
         }));
       } catch(e){}
     }
@@ -1769,13 +1769,14 @@ createApp({
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const data = JSON.parse(saved);
-          if (!data.hasSeenCygnusPool) {
-            // 首次偵測到寵物轉蛋更新，自動切換至最新迷你西格諾斯機台
-            selectedPoolId.value = 'mini_cygnus';
+          const topPoolId = (allPools.value[0] && allPools.value[0].id) || 'gacha_77d1a825';
+          if (data.lastSeenTopPoolId !== topPoolId) {
+            // 偵測到官方上架新轉蛋，自動切換至最新機台
+            selectedPoolId.value = topPoolId;
           } else if (data.selectedPoolId && allPools.value.some(p => p.id === data.selectedPoolId)) {
             selectedPoolId.value = data.selectedPoolId;
           } else {
-            selectedPoolId.value = 'mini_cygnus';
+            selectedPoolId.value = topPoolId;
           }
           totalPulls.value = data.totalPulls || 0;
           luckyPullsCount.value = data.luckyPullsCount || 0;

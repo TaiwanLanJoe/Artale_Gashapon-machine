@@ -1,13 +1,14 @@
 /**
  * Artale 楓之谷轉蛋機 - 官方機率資料庫與道具圖標映射
  * 包含官方轉蛋池：
- * 1. 迷你西格諾斯轉蛋券 (最新寵物轉蛋)
- * 2. 魔女的重置・保護券精選轉蛋券
- * 3. 魔女的庇護・入場券精選轉蛋券
- * 4. 不給糖就搗蛋轉蛋券 (萬聖節限定)
- * 5. 每週突襲重置卷軸精選轉蛋券Ⅰ
- * 6. 每週突襲重置卷軸精選轉蛋券Ⅱ
- * 7. 月光祭轉蛋券(往期活動)
+ * 1. 聖誕冬日轉蛋券 (最新)
+ * 2. 迷你西格諾斯轉蛋券
+ * 3. 魔女的重置・保護券精選轉蛋券
+ * 4. 魔女的庇護・入場券精選轉蛋券
+ * 5. 不給糖就搗蛋轉蛋券
+ * 6. 每週突襲重置卷軸精選轉蛋券Ⅰ
+ * 7. 每週突襲重置卷軸精選轉蛋券Ⅱ
+ * 8. 月光祭轉蛋券(往期活動)
  * 資料來源：Artale 官方機率公開網頁 (https://artale.live/tw/probability/item-probability)
  */
 
@@ -19,13 +20,13 @@ function getItemIcon(name) {
   if (name.includes('清晨之露')) return './images/sunrise-dew.webp';
   if (name.includes('馴鹿奶')) return './images/reindeer-milk.webp';
 
-  // 2. 騎寵系列
-  if (name.includes('騎寵')) return './images/mount.webp';
+  // 2. 騎寵 / 坐騎系列
+  if (name.includes('騎寵') || name.includes('坐騎')) return './images/mount.webp';
 
-  // 3. 箱子系列 (優先於卷軸，避免「戒指卷軸箱」、「純白卷軸箱」、「迷你西格諾斯隨機箱」被判斷為其他類型)
+  // 3. 箱子系列 (優先於卷軸，避免「戒指卷軸箱」、「純白卷軸箱」、「隨機箱」被誤判)
   if (name.includes('箱') && !name.includes('椅')) return './images/box.webp';
 
-  // 4. 卷軸系列 (突襲轉蛋券、魔女精選、純白卷軸、70% 卷軸)
+  // 4. 卷軸系列
   if (name.includes('每週突襲重置卷軸')) return './images/reset-scroll.webp';
   if (name.includes('10%')) return './images/scroll-10.webp';
   if (name.includes('30%')) return './images/scroll-30.webp';
@@ -34,8 +35,8 @@ function getItemIcon(name) {
   if (name.includes('100%')) return './images/scroll-100.webp';
   if (name.includes('卷軸')) return './images/scroll-60.webp';
 
-  // 5. 特殊道具 (寵物擴充券、歐洛拉戒指、飄雪結晶等)
-  if (name.includes('寵物') || name.includes('歐洛拉') || name.includes('結晶')) return './images/special.webp';
+  // 5. 特殊道具 (寵物擴充券、歐洛拉戒指、結晶、技能書等)
+  if (name.includes('寵物') || name.includes('歐洛拉') || name.includes('結晶') || name.includes('保護券')) return './images/special.webp';
 
   // 6. 其餘全部（包含各類椅子、字型、裝飾戒指等）統一使用經典休閒椅
   return './images/chair.webp';
@@ -44,11 +45,380 @@ function getItemIcon(name) {
 // 轉蛋機率表資料庫
 const GACHA_POOLS = [
   {
+    "id": "gacha_77d1a825",
+    "name": "聖誕冬日轉蛋券",
+    "shortName": "🎄 聖誕冬日",
+    "ticketName": "聖誕冬日轉蛋券",
+    "description": "飄雪傷害字型(永久)、滾雪球坐騎(永久)、九尾狐坐騎(永久)為不可交易道具。",
+    "items": [
+      {
+        "name": "飄雪傷害字型(永久)",
+        "weight": 0.00001425,
+        "rate": 0.001425,
+        "isLucky": true
+      },
+      {
+        "name": "雪之城堡",
+        "weight": 0.0005621000000000001,
+        "rate": 0.05621,
+        "isLucky": true
+      },
+      {
+        "name": "兔子神燈椅子",
+        "weight": 0.0006321,
+        "rate": 0.06321,
+        "isLucky": true
+      },
+      {
+        "name": "滾雪球坐騎(永久)",
+        "weight": 0.00010575910000000001,
+        "rate": 0.01057591,
+        "isLucky": true
+      },
+      {
+        "name": "九尾狐坐騎(永久)",
+        "weight": 0.00010575910000000001,
+        "rate": 0.01057591,
+        "isLucky": true
+      },
+      {
+        "name": "熊寶貝服",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "熊熊帽",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "冰馬椅子",
+        "weight": 0.01362,
+        "rate": 1.362,
+        "isLucky": false
+      },
+      {
+        "name": "小企鵝合唱團",
+        "weight": 0.01362,
+        "rate": 1.362,
+        "isLucky": false
+      },
+      {
+        "name": "下雪的日子",
+        "weight": 0.01362,
+        "rate": 1.362,
+        "isLucky": false
+      },
+      {
+        "name": "一起聚在一起吧",
+        "weight": 0.01362,
+        "rate": 1.362,
+        "isLucky": false
+      },
+      {
+        "name": "熊寶貝鞋",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "熊熊手套",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "女皇之星冠",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "女皇閃耀長袍",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "可可茶杯椅子",
+        "weight": 0.0183,
+        "rate": 1.83,
+        "isLucky": false
+      },
+      {
+        "name": "雪地企鵝王",
+        "weight": 0.0183,
+        "rate": 1.83,
+        "isLucky": false
+      },
+      {
+        "name": "十二月的拿鐵椅子",
+        "weight": 0.0183,
+        "rate": 1.83,
+        "isLucky": false
+      },
+      {
+        "name": "聖誕幻影椅",
+        "weight": 0.021,
+        "rate": 2.1,
+        "isLucky": false
+      },
+      {
+        "name": "女皇團閃耀鞋",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "閃耀亮絲彩帶",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "成為雪人吧",
+        "weight": 0.021,
+        "rate": 2.1,
+        "isLucky": false
+      },
+      {
+        "name": "北極熊椅",
+        "weight": 0.021,
+        "rate": 2.1,
+        "isLucky": false
+      },
+      {
+        "name": "寒冬的極光",
+        "weight": 0.021,
+        "rate": 2.1,
+        "isLucky": false
+      },
+      {
+        "name": "龐大的雪吉拉椅",
+        "weight": 0.0501323,
+        "rate": 5.01323,
+        "isLucky": false
+      },
+      {
+        "name": "聖誕襪椅子",
+        "weight": 0.0501323,
+        "rate": 5.01323,
+        "isLucky": false
+      },
+      {
+        "name": "數羊之夜",
+        "weight": 0.0501323,
+        "rate": 5.01323,
+        "isLucky": false
+      },
+      {
+        "name": "大熊娃娃椅子",
+        "weight": 0.0501323,
+        "rate": 5.01323,
+        "isLucky": false
+      },
+      {
+        "name": "暖爐椅",
+        "weight": 0.0501323,
+        "rate": 5.01323,
+        "isLucky": false
+      },
+      {
+        "name": "記憶之樹椅",
+        "weight": 0.0501323,
+        "rate": 5.01323,
+        "isLucky": false
+      },
+      {
+        "name": "冰雪",
+        "weight": 0.0501323,
+        "rate": 5.01323,
+        "isLucky": false
+      },
+      {
+        "name": "露營營火椅",
+        "weight": 0.0501323,
+        "rate": 5.01323,
+        "isLucky": false
+      },
+      {
+        "name": "特製薄荷巧克力冰淇淋",
+        "weight": 0.0501323,
+        "rate": 5.01323,
+        "isLucky": false
+      },
+      {
+        "name": "福氣滿滿",
+        "weight": 0.0501323,
+        "rate": 5.01323,
+        "isLucky": false
+      },
+      {
+        "name": "與雪人一起椅子",
+        "weight": 0.0501323,
+        "rate": 5.01323,
+        "isLucky": false
+      },
+      {
+        "name": "極凍火車椅子",
+        "weight": 0.0501323,
+        "rate": 5.01323,
+        "isLucky": false
+      },
+      {
+        "name": "熱騰騰的包子椅子",
+        "weight": 0.0501323,
+        "rate": 5.01323,
+        "isLucky": false
+      },
+      {
+        "name": "耶格利納貝雷帽",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "耶格利納短褲套服",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "耶格利納百褶裙套服",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "耶格利納紳士鞋",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "耶格利納淑女鞋",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "拿破崙帽子",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "拿破崙制服",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "拿破崙披風",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "拿破崙皮靴",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "灰色奈洛帽T",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "奈洛鈴鐺衣",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "奈洛手套",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "奈洛貓爪鞋",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "棉花帽子",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "鬆軟紫絨毛",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "精靈披風",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "綿軟紫絨鞋",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "棉花髮夾",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "柔軟紫絨毛",
+        "weight": 0.00415354,
+        "rate": 0.415354,
+        "isLucky": false
+      },
+      {
+        "name": "緋紅強化石結晶(100個)",
+        "weight": 0.014241714999999999,
+        "rate": 1.4241715,
+        "isLucky": false
+      },
+      {
+        "name": "湛藍強化石結晶(100個)",
+        "weight": 0.0034156150000000003,
+        "rate": 0.3415615,
+        "isLucky": false
+      },
+      {
+        "name": "翠綠強化石結晶(100個)",
+        "weight": 0.009261606799999999,
+        "rate": 0.92616068,
+        "isLucky": false
+      },
+      {
+        "name": "三色結晶 (100個)",
+        "weight": 0.014415615,
+        "rate": 1.4415615,
+        "isLucky": false
+      }
+    ],
+    "isNew": true
+  },
+  {
     "id": "mini_cygnus",
     "name": "迷你西格諾斯轉蛋券",
     "shortName": "🐾 迷你西格諾斯",
     "ticketName": "迷你西格諾斯轉蛋券",
-    "isNew": true,
     "description": "「迷你西格諾斯隨機箱」、「迷你那因哈特隨機箱」、「迷你神獸隨機箱」、「[專屬] 純白卷軸5%」、「歐洛拉戒指 +2(3日)」、「歐洛拉戒指 +2(1日)」、「甜蜜藥水箱」及「可疊加的飄雪結晶」皆不可交易。",
     "items": [
       {
