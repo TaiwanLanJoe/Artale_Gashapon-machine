@@ -633,6 +633,210 @@ body::before {
 ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 99px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(251, 191, 36, 0.6); }
 
+/* ==========================================================================
+   v7 電影級酷炫特效引擎 (Epic VFX: 流光邊框 / 旋轉魔法陣 / 召喚光柱 / 能量共振)
+   ========================================================================== */
+
+@property --epic-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes spinAngle {
+  to { --epic-angle: 360deg; }
+}
+
+/* 動態流光能量邊框 */
+.epic-panel {
+  position: relative;
+  background: rgba(11, 14, 26, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-radius: 24px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.epic-panel::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 25.5px;
+  padding: 1.5px;
+  background: conic-gradient(from var(--epic-angle), transparent 0deg, rgba(251, 191, 36, 0.85) 45deg, rgba(249, 115, 22, 0.9) 90deg, transparent 140deg, transparent 180deg, rgba(56, 189, 248, 0.85) 225deg, rgba(168, 85, 247, 0.85) 270deg, transparent 320deg);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: spinAngle 5.5s linear infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* 神裝 +5 以上專屬虹金烈焰外框 */
+.god-aura-card {
+  box-shadow: 0 0 40px rgba(251, 191, 36, 0.45), 0 0 80px rgba(249, 115, 22, 0.25) !important;
+}
+.god-aura-card::before {
+  background: conic-gradient(from var(--epic-angle), #FDE047, #F97316, #EC4899, #A855F7, #38BDF8, #FDE047) !important;
+  animation-duration: 2.4s !important;
+}
+
+/* 旋轉奧術魔法陣 (轉蛋機 & 鍛造台背後) */
+.magic-circle-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+.magic-circle-svg {
+  width: 320px;
+  height: 320px;
+  opacity: 0.45;
+  animation: spinSlow 24s linear infinite;
+  transition: all 0.35s ease;
+  filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.55));
+}
+.magic-circle-svg.is-forge {
+  width: 280px;
+  height: 280px;
+  opacity: 0.35;
+  filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.55));
+}
+.magic-circle-svg.is-hyper {
+  opacity: 0.95;
+  transform: scale(1.18);
+  animation: spinSlow 1.4s linear infinite;
+  filter: drop-shadow(0 0 28px rgba(253, 224, 71, 0.95)) drop-shadow(0 0 60px rgba(56, 189, 248, 0.85));
+}
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 自由市場 NPC 召喚光柱 */
+.npc-beam {
+  position: absolute;
+  bottom: 48px;
+  width: 150px;
+  height: 280px;
+  background: linear-gradient(180deg, transparent 0%, rgba(251, 191, 36, 0.14) 55%, rgba(253, 224, 71, 0.36) 100%);
+  filter: blur(10px);
+  opacity: 0.35;
+  transform: scaleX(0.8);
+  transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+.npc-entity.is-gm .npc-beam {
+  background: linear-gradient(180deg, transparent 0%, rgba(56, 189, 248, 0.16) 55%, rgba(56, 189, 248, 0.42) 100%);
+}
+.npc-entity:hover .npc-beam {
+  opacity: 1;
+  transform: scaleX(1.2) scaleY(1.12);
+}
+
+/* 全螢幕電影級抽卡召喚過場 (Cinematic Summon Cut-In) */
+.summon-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: radial-gradient(circle at center, rgba(15, 23, 42, 0.88) 0%, rgba(3, 5, 12, 0.96) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  animation: fadeIn 0.18s ease forwards;
+}
+.summon-rays {
+  position: absolute;
+  width: 120vmax;
+  height: 120vmax;
+  background: repeating-conic-gradient(from 0deg, rgba(251, 191, 36, 0.22) 0deg 8deg, transparent 8deg 24deg);
+  animation: spinSlow 6s linear infinite;
+  pointer-events: none;
+}
+.summon-overlay.is-lucky .summon-rays {
+  background: repeating-conic-gradient(from 0deg, rgba(253, 224, 71, 0.38) 0deg 10deg, rgba(236, 72, 153, 0.22) 10deg 18deg, rgba(56, 189, 248, 0.28) 18deg 26deg, transparent 26deg 36deg);
+  animation-duration: 2.2s;
+}
+.summon-core {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFFFFF 0%, #FDE047 32%, #F97316 64%, transparent 74%);
+  box-shadow: 0 0 60px #FDE047, 0 0 130px #F97316;
+  animation: summonPulse 0.82s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.summon-overlay.is-lucky .summon-core {
+  background: radial-gradient(circle, #FFFFFF 0%, #FEF08A 28%, #EC4899 58%, #38BDF8 75%, transparent 82%);
+  box-shadow: 0 0 90px #FFFFFF, 0 0 180px #FDE047, 0 0 260px #EC4899;
+}
+@keyframes summonPulse {
+  0% { transform: scale(0.2); opacity: 0.4; }
+  55% { transform: scale(1.25); opacity: 1; }
+  85% { transform: scale(0.88); opacity: 1; }
+  100% { transform: scale(4.5); opacity: 0; }
+}
+
+/* 翻牌歐皇虹光流彩特效 */
+.reveal-card.is-lucky {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid #FDE047;
+  box-shadow: 0 0 30px rgba(253, 224, 71, 0.65), inset 0 0 18px rgba(253, 224, 71, 0.35);
+}
+.reveal-card.is-lucky::after {
+  content: "";
+  position: absolute;
+  inset: -60%;
+  background: linear-gradient(120deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  animation: holoSweep 2.2s linear infinite;
+  pointer-events: none;
+}
+@keyframes holoSweep {
+  0% { transform: translateX(-80%) rotate(15deg); }
+  100% { transform: translateX(80%) rotate(15deg); }
+}
+
+/* 鍛造台魔力傳輸能量光束 */
+.forge-conduit {
+  flex: 1;
+  height: 4px;
+  max-width: 120px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  position: relative;
+  overflow: hidden;
+}
+.forge-conduit.is-ready {
+  background: rgba(251, 191, 36, 0.28);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.45);
+}
+.forge-conduit.is-ready::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, #FDE047, #FFFFFF, transparent);
+  animation: conduitFlow 1.4s linear infinite;
+}
+.forge-conduit.is-forging {
+  height: 6px;
+  background: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 0 22px #38BDF8;
+}
+.forge-conduit.is-forging::after {
+  width: 70%;
+  background: linear-gradient(90deg, transparent, #38BDF8, #FFFFFF, #FDE047, transparent);
+  animation-duration: 0.38s;
+}
+@keyframes conduitFlow {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(260%); }
+}
+
 /* --------------------------------------------------------------------------
    楓之谷經典特效 1：金色楓葉大成功 (Golden Maple Leaf Burst)
    -------------------------------------------------------------------------- */
