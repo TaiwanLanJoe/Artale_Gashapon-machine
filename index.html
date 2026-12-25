@@ -13,16 +13,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 
 <!-- 引入獨立楓之谷樣式表 -->
-<link rel="stylesheet" href="style.css?v=20261225_2234">
+<link rel="stylesheet" href="style.css?v=20261225_v3_glass">
 
 <!-- 引入獨立轉蛋機率表資料庫 -->
-<script src="pools.js?v=20261225_2234"></script>
+<script src="pools.js?v=20261225_v3_glass"></script>
 
 <!-- 引入楓之谷 1,366 首官方背景音樂庫 -->
-<script src="bgm-data.js?v=20261225_2234"></script>
+<script src="bgm-data.js?v=20261225_v3_glass"></script>
 
 <!-- 引入 Artale 裝備與卷軸資料庫以及經典音效系統 -->
-<script src="scroll-data.js?v=20261225_2234"></script>
+<script src="scroll-data.js?v=20261225_v3_glass"></script>
 
 <!-- 引入 YouTube Iframe Player API -->
 <script>
@@ -187,40 +187,40 @@
     </div>
   </div>
 
-  <!-- 場景快速導航標籤列 (自由市場 / 轉蛋機 / 神匠之垂) -->
-  <div class="mb-3 p-1.5 bg-[#1F3652]/90 rounded-lg border-2 border-[#547397] shadow-lg flex items-center justify-between gap-2 font-tc backdrop-blur-md">
+  <!-- 場景快速導航標籤列 (現代琉璃 Dock) -->
+  <div class="mb-4 p-1.5 bg-slate-900/75 rounded-2xl border border-slate-400/20 shadow-2xl flex items-center justify-between gap-2 font-tc backdrop-blur-xl">
     <div class="flex items-center gap-1.5 flex-1 min-w-0">
       <button @click="currentView = 'market'"
-              class="py-1.5 px-2.5 sm:px-3 text-center text-xs font-bold rounded transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm select-none"
-              :class="currentView === 'market' ? 'bg-gradient-to-b from-[#FFF2A3] to-[#E5A823] text-[#4A2600] border-2 border-[#92400E] font-black scale-[1.02]' : 'text-blue-100 hover:bg-white/10 border-2 border-transparent'">
+              class="py-2 px-3 sm:px-4 text-center text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer select-none"
+              :class="currentView === 'market' ? 'bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-slate-950 shadow-lg shadow-amber-500/30 font-black' : 'text-slate-300 hover:text-white hover:bg-white/10'">
         <span>🏛️</span>
         <span class="truncate">自由市場</span>
       </button>
 
       <button @click="currentView = 'gacha'"
-              class="py-1.5 px-2.5 sm:px-3 text-center text-xs font-bold rounded transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm select-none"
-              :class="currentView === 'gacha' ? 'bg-gradient-to-b from-[#FFF2A3] to-[#E5A823] text-[#4A2600] border-2 border-[#92400E] font-black scale-[1.02]' : 'text-blue-100 hover:bg-white/10 border-2 border-transparent'">
+              class="py-2 px-3 sm:px-4 text-center text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer select-none"
+              :class="currentView === 'gacha' ? 'bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-slate-950 shadow-lg shadow-amber-500/30 font-black' : 'text-slate-300 hover:text-white hover:bg-white/10'">
         <span>🎰</span>
         <span class="truncate">轉蛋機</span>
       </button>
 
       <button @click="currentView = 'forge'"
-              class="py-1.5 px-2.5 sm:px-3 text-center text-xs font-bold rounded transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm select-none"
-              :class="currentView === 'forge' ? 'bg-gradient-to-b from-[#FFF2A3] to-[#E5A823] text-[#4A2600] border-2 border-[#92400E] font-black scale-[1.02]' : 'text-blue-100 hover:bg-white/10 border-2 border-transparent'">
+              class="py-2 px-3 sm:px-4 text-center text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer select-none"
+              :class="currentView === 'forge' ? 'bg-gradient-to-r from-sky-300 via-sky-400 to-cyan-500 text-slate-950 shadow-lg shadow-sky-500/30 font-black' : 'text-slate-300 hover:text-white hover:bg-white/10'">
         <span>🔨</span>
         <span class="truncate">神匠之垂 (衝裝備)</span>
       </button>
     </div>
 
     <!-- 冒險家背包快捷數量指示 -->
-    <div class="hidden sm:flex items-center gap-2 text-xs font-bold text-amber-200 shrink-0">
-      <span class="bg-black/40 px-2 py-1 rounded border border-gray-600 flex items-center gap-1">
-        <span>🎒 背包:</span>
-        <span class="text-amber-300 font-mono">{{ inventoryTotalCount }}</span>
+    <div class="hidden sm:flex items-center gap-2 text-xs font-bold text-slate-200 shrink-0 pr-1">
+      <span class="bg-slate-950/60 px-2.5 py-1.5 rounded-xl border border-slate-400/20 flex items-center gap-1.5">
+        <span>🎒 背包</span>
+        <span class="text-amber-300 font-mono font-black">{{ inventoryTotalCount }}</span>
       </span>
-      <span class="bg-black/40 px-2 py-1 rounded border border-gray-600 flex items-center gap-1">
-        <span>⭐ 歐皇:</span>
-        <span class="text-yellow-400 font-mono">{{ luckyPullsCount }}</span>
+      <span class="bg-amber-500/15 px-2.5 py-1.5 rounded-xl border border-amber-400/35 flex items-center gap-1.5">
+        <span>⭐ 歐皇</span>
+        <span class="text-amber-300 font-mono font-black">{{ luckyPullsCount }}</span>
       </span>
     </div>
   </div>
@@ -352,35 +352,35 @@
       </span>
     </div>
 
-    <!-- 行動端專屬導航快速切換列 (只在小於 lg 螢幕顯示，解決手機長滾動問題) -->
-    <div class="lg:hidden mb-2.5 p-1 bg-[#2C4A6F]/90 rounded border-2 border-[#547397] shadow flex items-center gap-1 font-tc">
+    <!-- 行動端專屬導航快速切換列 (現代暗夜琉璃膠囊列) -->
+    <div class="lg:hidden mb-2.5 p-1 bg-slate-900/80 rounded-2xl border border-slate-400/20 shadow-lg flex items-center gap-1 font-tc backdrop-blur-xl">
       <button @click="mobileViewMode = 'gacha'"
-            class="flex-1 py-1.5 px-1 text-center text-xs font-bold rounded transition-all flex items-center justify-center gap-1"
-            :class="mobileViewMode === 'gacha' ? 'bg-gradient-to-b from-[#FFF2A3] to-[#E5A823] text-[#4A2600] shadow font-black' : 'text-blue-100 hover:bg-white/10'">
+            class="flex-1 py-1.5 px-1 text-center text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1"
+            :class="mobileViewMode === 'gacha' ? 'bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 shadow font-black' : 'text-slate-300 hover:bg-white/10'">
       <span>🎰</span>
       <span>轉蛋機</span>
     </button>
     <button @click="mobileViewMode = 'inventory'; activeTab = 'inventory'"
-            class="flex-1 py-1.5 px-1 text-center text-xs font-bold rounded transition-all flex items-center justify-center gap-1"
-            :class="mobileViewMode === 'inventory' && activeTab === 'inventory' ? 'bg-gradient-to-b from-[#FFF2A3] to-[#E5A823] text-[#4A2600] shadow font-black' : 'text-blue-100 hover:bg-white/10'">
+            class="flex-1 py-1.5 px-1 text-center text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1"
+            :class="mobileViewMode === 'inventory' && activeTab === 'inventory' ? 'bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 shadow font-black' : 'text-slate-300 hover:bg-white/10'">
       <span>🎒</span>
       <span>背包 ({{ inventoryTotalCount }})</span>
     </button>
     <button @click="mobileViewMode = 'inventory'; activeTab = 'stats'"
-            class="flex-1 py-1.5 px-1 text-center text-xs font-bold rounded transition-all flex items-center justify-center gap-1"
-            :class="mobileViewMode === 'inventory' && activeTab === 'stats' ? 'bg-gradient-to-b from-[#FFF2A3] to-[#E5A823] text-[#4A2600] shadow font-black' : 'text-blue-100 hover:bg-white/10'">
+            class="flex-1 py-1.5 px-1 text-center text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1"
+            :class="mobileViewMode === 'inventory' && activeTab === 'stats' ? 'bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 shadow font-black' : 'text-slate-300 hover:bg-white/10'">
       <span>📊</span>
       <span>統計</span>
     </button>
     <button @click="mobileViewMode = 'inventory'; activeTab = 'pool'"
-            class="flex-1 py-1.5 px-1 text-center text-xs font-bold rounded transition-all flex items-center justify-center gap-1"
-            :class="mobileViewMode === 'inventory' && activeTab === 'pool' ? 'bg-gradient-to-b from-[#FFF2A3] to-[#E5A823] text-[#4A2600] shadow font-black' : 'text-blue-100 hover:bg-white/10'">
+            class="flex-1 py-1.5 px-1 text-center text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1"
+            :class="mobileViewMode === 'inventory' && activeTab === 'pool' ? 'bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 shadow font-black' : 'text-slate-300 hover:bg-white/10'">
       <span>📜</span>
       <span>機率</span>
     </button>
     <button @click="mobileViewMode = 'all'"
-            class="py-1.5 px-2 text-center text-xs font-bold rounded transition-all flex items-center justify-center"
-            :class="mobileViewMode === 'all' ? 'bg-amber-400 text-amber-950 font-black' : 'text-blue-200 hover:bg-white/10'"
+            class="py-1.5 px-2 text-center text-xs font-bold rounded-xl transition-all flex items-center justify-center"
+            :class="mobileViewMode === 'all' ? 'bg-amber-400 text-slate-950 font-black' : 'text-slate-300 hover:bg-white/10'"
             title="全部展開 (垂直排列)">
       <span>展開</span>
     </button>
@@ -404,65 +404,66 @@
 
         <div class="p-2.5 sm:p-4 flex flex-col items-center">
 
-          <!-- 轉蛋機切換選擇區 (位於轉蛋機正上方，極其醒目) -->
-          <div class="w-full mb-2.5 sm:mb-3 p-2 sm:p-2.5 bg-[#EDE8DF] maple-sunken rounded border border-[#8C867C] flex flex-col gap-1.5 sm:gap-2 shadow-inner font-tc">
+          <!-- 轉蛋機切換選擇區 (現代暗夜琉璃面板) -->
+          <div class="w-full mb-3 p-3 maple-sunken flex flex-col gap-2 font-tc">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-black text-[#1F3652] flex items-center gap-1">
+              <span class="text-xs font-black text-slate-100 flex items-center gap-1.5">
                 <span class="text-sm">🎰</span>
-                <span>切換轉蛋機：</span>
+                <span>切換轉蛋機台</span>
               </span>
-              <span class="text-[10px] text-amber-800 font-bold bg-amber-100 px-1.5 py-0.5 rounded border border-amber-300">
+              <span class="text-[11px] text-amber-300 font-bold bg-amber-500/15 px-2 py-0.5 rounded-full border border-amber-400/35">
                 目前：{{ activePool.shortName }}
               </span>
             </div>
 
-            <!-- 快捷機台切換按鈕組 (自適應折行，七大機台皆工整無孤立) -->
-            <div class="flex flex-wrap gap-1 sm:gap-1.5">
+            <!-- 快捷機台切換按鈕組 (自適應折行，工整無孤立) -->
+            <div class="flex flex-wrap gap-1.5">
               <button v-for="p in allPools" :key="p.id" type="button"
                       @click="selectedPoolId = p.id; onSwitchPool()"
-                      class="flex-1 min-w-[92px] py-1.5 px-1.5 text-center text-xs font-black rounded transition-all border-2 cursor-pointer flex items-center justify-center min-h-[34px] shadow-sm select-none relative"
+                      class="flex-1 min-w-[94px] py-1.5 px-2 text-center text-xs font-bold rounded-xl transition-all border cursor-pointer flex items-center justify-center min-h-[34px] select-none relative"
                       :class="selectedPoolId === p.id 
-                        ? 'bg-gradient-to-b from-[#FFF2A3] to-[#E5A823] text-[#4A2600] border-[#92400E] shadow-md scale-[1.02]' 
-                        : 'bg-gradient-to-b from-[#597A9F] to-[#3F5E82] text-white border-[#2A3E54] hover:opacity-90'">
+                        ? 'bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-slate-950 border-amber-200 shadow-lg shadow-amber-500/25 font-black scale-[1.02]' 
+                        : 'bg-slate-800/75 text-slate-200 border-slate-500/30 hover:bg-slate-700/80 hover:border-amber-400/50 hover:text-white'">
                 <span class="truncate">{{ p.shortName }}</span>
-                <span v-if="p.isNew" class="ml-1 px-1 py-[1px] text-[8px] leading-none bg-red-600 text-white rounded-sm font-black animate-pulse shrink-0">NEW</span>
+                <span v-if="p.isNew" class="ml-1 px-1 py-[1px] text-[8px] leading-none bg-rose-600 text-white rounded font-black animate-pulse shrink-0">NEW</span>
               </button>
             </div>
 
             <!-- 下拉選單 (支援完整機台名稱與品項數) -->
             <select v-model="selectedPoolId" @change="onSwitchPool"
-                    class="w-full text-xs font-bold py-1.5 px-2 rounded bg-white border-2 border-[#547397] text-[#1F3652] focus:outline-none focus:border-amber-500 cursor-pointer shadow-sm">
+                    class="w-full text-xs font-bold py-2 px-3 rounded-xl cursor-pointer shadow-sm">
               <option v-for="p in allPools" :key="p.id" :value="p.id">
                 {{ p.name }} (共 {{ p.items.length }} 項道具)
               </option>
             </select>
           </div>
 
-          <!-- 楓之谷原版轉蛋機 NPC 舞台與原廠 Sprite -->
-          <div class="relative w-full py-2.5 sm:py-4 px-2 flex flex-col items-center justify-center select-none bg-gradient-to-b from-[#EDE8DF]/90 to-[#D8D2C5] rounded border-2 border-[#8C867C] shadow-inner overflow-hidden">
-            <!-- 柔和背光金光暈 -->
-            <div class="absolute w-32 sm:w-44 h-32 sm:h-44 rounded-full bg-amber-200/50 blur-xl pointer-events-none"></div>
+          <!-- 轉蛋機聚光燈舞台 (暗夜琉璃金光底座) -->
+          <div class="relative w-full py-5 px-3 flex flex-col items-center justify-center select-none bg-gradient-to-b from-slate-900/90 via-indigo-950/65 to-slate-950/90 rounded-2xl border border-amber-400/25 shadow-inner overflow-hidden">
+            <!-- 柔和背光流金光暈 -->
+            <div class="absolute w-44 h-44 rounded-full bg-amber-400/20 blur-2xl pointer-events-none"></div>
+            <div class="absolute bottom-2 w-48 h-8 rounded-full bg-amber-500/15 blur-xl pointer-events-none"></div>
 
             <!-- 轉蛋機本體 Sprite -->
             <div class="relative z-10 flex flex-col items-center">
               <img src="./images/gachapon-npc.webp" 
                    alt="Artale Gachapon Machine" 
-                   class="w-[120px] xs:w-[135px] sm:w-[150px] md:w-[160px] h-auto object-contain filter drop-shadow-xl transition-all"
+                   class="w-[125px] xs:w-[140px] sm:w-[155px] md:w-[165px] h-auto object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.75)] transition-all"
                    :class="{ 'anim-shake': isSpinning }"
                    style="image-rendering: pixelated;" />
               
               <!-- 轉蛋滾出膠囊動畫 -->
               <div v-if="rollingBall.show" 
                    class="absolute -bottom-2 right-2 anim-balldrop z-30">
-                <div class="w-7 sm:w-8 h-7 sm:h-8 rounded-full border-2 border-amber-950 flex items-center justify-center shadow-lg transform -rotate-12"
+                <div class="w-8 h-8 rounded-full border-2 border-amber-200 flex items-center justify-center shadow-lg transform -rotate-12"
                      :style="{ background: rollingBall.color }">
                   <div class="w-2.5 h-2.5 bg-white/85 rounded-full -mt-2 -ml-2"></div>
                 </div>
               </div>
             </div>
 
-            <!-- 楓之谷經典 NPC 名牌 (黑底金邊立體標籤) -->
-            <div class="relative z-10 mt-2 sm:mt-3 px-3.5 py-0.5 rounded-full maple-npc-tag shadow-md flex items-center gap-1.5 font-tc">
+            <!-- 楓之谷尊爵 NPC 名牌 -->
+            <div class="relative z-10 mt-3 px-4 py-1 rounded-full maple-npc-tag flex items-center gap-1.5 font-tc">
               <span class="text-amber-300">🍁</span>
               <span>轉蛋機 (Gachapon)</span>
             </div>

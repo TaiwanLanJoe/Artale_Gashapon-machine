@@ -1,281 +1,470 @@
 /* ==========================================================================
-   Artale 楓之谷轉蛋機模擬器 - 經典復古像素與現代 RWD 響應式樣式表
+   Artale 楓之谷轉蛋機模擬器 - 次世代暗夜琉璃流金 RPG UI (v3.0 Modern Glass)
    ========================================================================== */
+
+:root {
+  --bg-deep: #070B14;
+  --glass-bg: rgba(13, 20, 36, 0.80);
+  --glass-bg-strong: rgba(10, 16, 30, 0.90);
+  --glass-surface: rgba(24, 34, 58, 0.65);
+  --glass-surface-hover: rgba(36, 50, 82, 0.78);
+  --glass-border: rgba(148, 163, 184, 0.22);
+  --glass-border-bright: rgba(251, 191, 36, 0.45);
+  --gold-light: #FEF08A;
+  --gold-main: #F59E0B;
+  --gold-deep: #B45309;
+  --arcane-cyan: #38BDF8;
+  --text-main: #F1F5F9;
+  --text-sub: #94A3B8;
+  --radius-window: 18px;
+  --radius-panel: 12px;
+  --radius-btn: 10px;
+}
 
 * { box-sizing: border-box; }
 
-/* 楓之谷經典背景與 Artale 官方視覺 */
+/* 楓之谷自由市場背景 + 深邃星夜暗角漸層 */
 body {
-  background: #101F33 url('./images/free-market-bg.jpg') no-repeat center center fixed;
+  background: var(--bg-deep) url('./images/free-market-bg.jpg') no-repeat center center fixed;
   background-size: cover;
   min-height: 100vh;
   min-height: 100dvh;
-  font-family: 'Noto Sans TC', sans-serif;
-  color: #333333;
+  font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text-main);
   overflow-x: hidden;
   user-select: none;
   position: relative;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* 行動裝置防止 iOS Safari 在點擊輸入框或選單時強制縮放頁面 */
+/* 行動裝置防止 iOS Safari 縮放 */
 @media screen and (max-width: 768px) {
   input, select, textarea {
     font-size: 16px !important;
   }
 }
 
-/* 復古像素網格與場景柔和層 */
+/* 柔焦環境光暈與電影感暗角 */
 body::before {
   content: "";
   position: fixed;
-  top: 0; left: 0; width: 100%; height: 100%;
-  background: radial-gradient(circle at 50% 30%, rgba(10, 18, 30, 0.25) 0%, rgba(10, 18, 30, 0.55) 100%);
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 50% at 50% 100%, rgba(245, 158, 11, 0.12) 0%, transparent 65%),
+    linear-gradient(180deg, rgba(7, 11, 20, 0.58) 0%, rgba(7, 11, 20, 0.78) 100%);
   pointer-events: none;
   z-index: 0;
 }
 
-/* 楓之谷原版 NPC 名牌標籤 (黑底金邊) */
-.maple-npc-tag {
-  background: rgba(14, 18, 24, 0.92);
-  border: 1.5px solid #F5C242;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.6), inset 0 0 4px rgba(245, 194, 60, 0.4);
-  color: #FFE680;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
-}
+/* ==========================================================================
+   現代高質感琉璃視窗與面板系統 (Modern Glass Windows)
+   ========================================================================== */
 
-/* 楓之谷原版金屬視窗主外框 (Maple Classic Window) */
-.maple-window {
-  background: #EDE8DF;
-  border: 3px solid;
-  border-color: #A3A8AF #383E45 #2A3037 #C7CCD4;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.75), 
-              inset 1px 1px 0 #FFFFFF, 
-              inset -1px -1px 0 #7A7E85;
+.maple-window,
+.forge-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
   position: relative;
-  border-radius: 4px;
+  border-radius: var(--radius-window);
+  overflow: hidden;
+  color: var(--text-main);
 }
 
-/* 視窗藍色立體標題列 */
+/* 現代琉璃標題列 */
 .maple-titlebar {
-  background: linear-gradient(180deg, #537FA8 0%, #39638E 45%, #294D74 100%);
-  color: #FFFFFF;
-  height: 28px;
+  background: linear-gradient(90deg, rgba(30, 41, 69, 0.92) 0%, rgba(19, 29, 52, 0.85) 100%);
+  color: #F8FAFC;
+  min-height: 40px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 6px 0 10px;
-  border-bottom: 2px solid #1E3753;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+  padding: 6px 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .maple-title-text {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-shadow: 1px 1px 0 #122234, -1px -1px 0 #122234, 1px -1px 0 #122234, -1px 1px 0 #122234;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #F8FAFC;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
-/* 楓之谷經典紅色關閉按鈕 [X] */
+/* 現代圓角關閉鈕 */
 .maple-close-btn {
-  width: 17px;
-  height: 17px;
-  background: linear-gradient(180deg, #ED6D6D 0%, #D43F3F 50%, #A82424 100%);
-  border: 1px solid #5A1010;
-  box-shadow: inset 1px 1px 0 #FFA6A6, inset -1px -1px 0 #731313;
-  color: white;
-  font-size: 9px;
+  width: 24px;
+  height: 24px;
+  background: rgba(244, 63, 94, 0.18);
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  color: #FDA4AF;
+  font-size: 11px;
   font-weight: 900;
-  line-height: 15px;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  border-radius: 2px;
+  border-radius: 8px;
+  transition: all 0.18s ease;
+}
+.maple-close-btn:hover {
+  background: #F43F5E;
+  color: #FFFFFF;
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.6);
+  transform: scale(1.06);
 }
 .maple-close-btn:active {
-  transform: translate(1px, 1px);
-  background: linear-gradient(180deg, #A82424 0%, #D43F3F 100%);
-  box-shadow: inset 1px 1px 0 #731313;
+  transform: scale(0.95);
 }
 
-/* 楓之谷內凹灰底面板 (Sunken Area) */
+/* 內凹深邃琉璃區 (Sunken Area) */
 .maple-sunken {
-  background: #DFD9CE;
-  border: 2px solid;
-  border-color: #8C867C #FFFFFF #FFFFFF #8C867C;
-  box-shadow: inset 1px 1px 2px rgba(0,0,0,0.15);
+  background: rgba(8, 13, 25, 0.58);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35);
+  border-radius: var(--radius-panel);
+  color: var(--text-main);
 }
 
-/* 楓之谷米白對話/展示槽 */
+/* 數據小卡 / 資訊槽 (Paper Card) */
 .maple-paper {
-  background: #F8F6F0;
-  border: 2px solid;
-  border-color: #8C867C #FFFFFF #FFFFFF #8C867C;
+  background: rgba(24, 34, 58, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.maple-paper:hover {
+  border-color: rgba(251, 191, 36, 0.35);
 }
 
-/* 楓之谷經典金黃色/橘色立體按鈕 */
+/* ==========================================================================
+   現代暗夜琉璃內文字與表單統一適配 (防止任何舊白底黑字突兀感)
+   ========================================================================== */
+
+.maple-window .text-gray-900,
+.maple-window .text-gray-800,
+.forge-panel .text-gray-900,
+.forge-panel .text-gray-800 {
+  color: #F1F5F9 !important;
+}
+.maple-window .text-gray-700,
+.maple-window .text-gray-600,
+.forge-panel .text-gray-700,
+.forge-panel .text-gray-600 {
+  color: #CBD5E1 !important;
+}
+.maple-window .text-gray-500,
+.maple-window .text-gray-400,
+.forge-panel .text-gray-500,
+.forge-panel .text-gray-400 {
+  color: #94A3B8 !important;
+}
+.maple-window .text-blue-900,
+.maple-window .text-blue-800,
+.forge-panel .text-blue-900,
+.forge-panel .text-blue-800 {
+  color: #7DD3FC !important;
+}
+.maple-window .text-amber-900,
+.maple-window .text-amber-800,
+.forge-panel .text-amber-900,
+.forge-panel .text-amber-800 {
+  color: #FCD34D !important;
+}
+.maple-window .text-amber-700,
+.maple-window .text-amber-600,
+.forge-panel .text-amber-700,
+.forge-panel .text-amber-600 {
+  color: #FBBF24 !important;
+}
+.maple-window .text-emerald-700,
+.forge-panel .text-emerald-700 {
+  color: #34D399 !important;
+}
+.maple-window .text-purple-700,
+.forge-panel .text-purple-700 {
+  color: #C084FC !important;
+}
+
+/* 將舊有淺色背景區塊統一升級為深邃琉璃卡片 */
+.maple-window .bg-white,
+.maple-window .bg-white\/85,
+.maple-window .bg-\[\#EDE8DF\],
+.maple-window .bg-\[\#F5F1E8\],
+.maple-window .bg-\[\#FAF7F0\],
+.forge-panel .bg-white,
+.forge-panel .bg-\[\#EDE8DF\],
+.forge-panel .bg-\[\#F5F1E8\],
+.forge-panel .bg-\[\#FAF7F0\] {
+  background-color: rgba(15, 23, 42, 0.72) !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+  color: #F1F5F9 !important;
+}
+
+.maple-window .bg-gray-100,
+.forge-panel .bg-gray-100 {
+  background-color: rgba(30, 41, 59, 0.75) !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+  color: #E2E8F0 !important;
+}
+.maple-window .bg-gray-100:hover,
+.forge-panel .bg-gray-100:hover {
+  background-color: rgba(245, 158, 11, 0.22) !important;
+  border-color: rgba(251, 191, 36, 0.6) !important;
+  color: #FDE047 !important;
+}
+
+.maple-window .bg-amber-50,
+.maple-window .bg-amber-50\/70,
+.maple-window .bg-amber-50\/80,
+.maple-window .bg-amber-100,
+.forge-panel .bg-amber-50,
+.forge-panel .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(251, 191, 36, 0.38) !important;
+}
+
+.maple-window .bg-\[\#E4DFD5\],
+.forge-panel .bg-\[\#E4DFD5\] {
+  background-color: rgba(30, 41, 59, 0.88) !important;
+  color: #E2E8F0 !important;
+}
+
+.maple-window .border-gray-300,
+.maple-window .border-gray-400,
+.forge-panel .border-gray-300,
+.forge-panel .border-gray-400 {
+  border-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+.maple-window tr:hover,
+.forge-panel tr:hover {
+  background-color: rgba(56, 189, 248, 0.08) !important;
+}
+
+/* 現代化深色輸入框與下拉選單 */
+.maple-window select,
+.maple-window input[type="number"],
+.maple-window input[type="text"],
+.forge-panel select,
+.forge-panel input[type="number"],
+.forge-panel input[type="text"] {
+  background-color: rgba(10, 16, 30, 0.85) !important;
+  color: #F8FAFC !important;
+  border: 1px solid rgba(148, 163, 184, 0.3) !important;
+  border-radius: 10px !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.maple-window select:focus,
+.maple-window input:focus,
+.forge-panel select:focus,
+.forge-panel input:focus {
+  border-color: #FBBF24 !important;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2) !important;
+  outline: none !important;
+}
+.maple-window select option,
+.forge-panel select option {
+  background-color: #0F172A;
+  color: #F8FAFC;
+}
+
+/* ==========================================================================
+   現代流金 / 奧術立體按鈕系統
+   ========================================================================== */
+
 .maple-btn {
-  background: linear-gradient(180deg, #FFF6D1 0%, #F5C860 40%, #E39920 100%);
-  border: 1px solid #5C3804;
-  border-radius: 3px;
-  box-shadow: inset 1px 1px 0 #FFFFFF, 
-              inset -1px -1px 0 #A86A08, 
-              0 2px 0 #2A1A02;
-  color: #2D1A00;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 6px 14px;
+  background: linear-gradient(135deg, #FDE047 0%, #F59E0B 55%, #D97706 100%);
+  border: 1px solid rgba(254, 240, 138, 0.65);
+  border-radius: var(--radius-btn);
+  box-shadow:
+    0 6px 18px rgba(245, 158, 11, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  color: #1C1002 !important;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 8px 16px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  text-shadow: 0 1px 0 rgba(255,255,255,0.7);
-  transition: all 0.05s ease;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .maple-btn:hover {
-  filter: brightness(1.08);
+  transform: translateY(-1.5px);
+  filter: brightness(1.07);
+  box-shadow:
+    0 10px 24px rgba(245, 158, 11, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 .maple-btn:active {
-  transform: translate(1px, 2px);
-  box-shadow: inset 1px 1px 1px #8A5405, 0 0 0 #2A1A02;
+  transform: translateY(1px) scale(0.98);
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
 }
 .maple-btn:disabled {
-  filter: grayscale(0.8) brightness(0.85);
+  filter: grayscale(0.8) brightness(0.65);
   cursor: not-allowed;
   transform: none !important;
+  box-shadow: none !important;
 }
 
-/* 藍色輔助按鈕 */
+/* 奧術藍按鈕 */
 .maple-btn-blue {
-  background: linear-gradient(180deg, #E0F0FF 0%, #68B1F5 40%, #2977CC 100%);
-  border: 1px solid #113661;
-  box-shadow: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #185294, 0 2px 0 #0C1E36;
-  color: #082142;
-  text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+  background: linear-gradient(135deg, #38BDF8 0%, #0284C7 60%, #0369A1 100%);
+  border: 1px solid rgba(186, 230, 253, 0.55);
+  box-shadow:
+    0 6px 18px rgba(14, 165, 233, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.maple-btn-blue:hover {
+  box-shadow: 0 10px 26px rgba(56, 189, 248, 0.5);
 }
 
-/* 紅色輔助按鈕 */
+/* 緋紅危險按鈕 */
 .maple-btn-red {
-  background: linear-gradient(180deg, #FFE2E2 0%, #F57171 40%, #D42626 100%);
-  border: 1px solid #661010;
-  box-shadow: inset 1px 1px 0 #FFFFFF, inset -1px -1px 0 #9E1919, 0 2px 0 #360707;
-  color: #400505;
-  text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+  background: linear-gradient(135deg, #FB7185 0%, #E11D48 60%, #9F1239 100%);
+  border: 1px solid rgba(254, 205, 211, 0.45);
+  box-shadow:
+    0 4px 14px rgba(225, 29, 72, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
-/* 楓之谷經典標籤頁 (Tabs) */
+/* ==========================================================================
+   現代分頁標籤 (Sleek Glass Tabs)
+   ========================================================================== */
+
 .maple-tab-btn {
-  padding: 6px 8px;
-  font-size: 11px;
+  padding: 8px 14px;
+  font-size: 12px;
   font-weight: 700;
-  border-radius: 4px 4px 0 0;
-  border: 2px solid #36506E;
+  border-radius: 12px 12px 0 0;
+  border: 1px solid rgba(148, 163, 184, 0.18);
   border-bottom: none;
   cursor: pointer;
-  background: linear-gradient(180deg, #597A9F 0%, #3F5E82 100%);
-  color: #D3E2F2;
-  text-shadow: 1px 1px 0 #1C2D40;
-  transition: all 0.1s;
+  background: rgba(15, 23, 42, 0.55);
+  color: #94A3B8;
+  backdrop-filter: blur(12px);
+  transition: all 0.2s ease;
   user-select: none;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
-}
-@media (min-width: 640px) {
-  .maple-tab-btn {
-    padding: 6px 14px;
-    font-size: 12px;
-  }
 }
 .maple-tab-btn:hover {
-  color: #FFFFFF;
-  background: linear-gradient(180deg, #668BB3 0%, #4A6E96 100%);
+  color: #F8FAFC;
+  background: rgba(30, 41, 59, 0.78);
 }
 .maple-tab-btn.active {
-  background: #EDE8DF;
-  color: #1F3652;
-  border-color: #A3A8AF #383E45 #EDE8DF #C7CCD4;
-  text-shadow: none;
-  transform: translateY(2px);
-  box-shadow: inset 0 1px 0 #FFFFFF;
+  background: var(--glass-bg);
+  color: #FDE047;
+  border-color: rgba(251, 191, 36, 0.45);
+  box-shadow: inset 0 2px 0 #FBBF24;
+  transform: translateY(1px);
 }
 
-/* 楓之谷原版道具格子 (44x44px Inventory Slot) */
+/* ==========================================================================
+   現代 RPG 道具格子 (Dark Glass Inventory Slots)
+   ========================================================================== */
+
 .maple-slot {
-  width: 44px;
-  height: 44px;
-  background: #D8D2C5;
-  border: 2px solid;
-  border-color: #797368 #FFFFFF #FFFFFF #797368;
+  width: 48px;
+  height: 48px;
+  background: radial-gradient(circle at 50% 30%, rgba(30, 41, 69, 0.85), rgba(11, 17, 32, 0.92));
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  border-radius: 10px;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: inset 1px 1px 2px rgba(0,0,0,0.2);
-  transition: all 0.1s;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @media (max-width: 360px) {
   .maple-slot {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
   }
 }
-.maple-slot:hover, .maple-slot:active {
-  background: #EAE4D8;
-  outline: 2px solid #F5C860;
+.maple-slot:hover {
+  transform: translateY(-2px) scale(1.05);
+  border-color: rgba(251, 191, 36, 0.8);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), 0 0 12px rgba(251, 191, 36, 0.35);
 }
 .maple-slot.is-selected {
-  background: #FFF4D0 !important;
-  outline: 2px solid #D97706 !important;
-  box-shadow: 0 0 8px rgba(217, 119, 6, 0.8), inset 0 0 4px rgba(245, 158, 11, 0.5) !important;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.28), rgba(15, 23, 42, 0.95)) !important;
+  border-color: #FBBF24 !important;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.65), 0 0 16px rgba(245, 158, 11, 0.55) !important;
 }
 
-/* 歐皇道具金光閃爍特效 (機率 <= 0.09%) */
+/* 歐皇道具流金光環 (機率 <= 0.09%) */
 .maple-slot.is-lucky {
-  background: #FFF7DC;
-  border-color: #C28B00 #FFF5A8 #FFF5A8 #C28B00;
-  box-shadow: 0 0 6px rgba(245, 194, 60, 0.8), inset 0 0 4px rgba(255, 215, 0, 0.5);
-  animation: luckyGlow 2s infinite alternate;
+  background: radial-gradient(circle at 50% 35%, rgba(251, 191, 36, 0.28), rgba(40, 26, 8, 0.9));
+  border-color: rgba(251, 191, 36, 0.85);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.55), inset 0 0 8px rgba(253, 224, 71, 0.3);
+  animation: luckyGlow 2s ease-in-out infinite alternate;
 }
 @keyframes luckyGlow {
-  0% { box-shadow: 0 0 4px rgba(245, 194, 60, 0.5); }
-  100% { box-shadow: 0 0 10px rgba(245, 194, 60, 0.95); }
+  0% { box-shadow: 0 0 6px rgba(245, 158, 11, 0.45), inset 0 0 4px rgba(253, 224, 71, 0.2); }
+  100% { box-shadow: 0 0 16px rgba(253, 224, 71, 0.85), inset 0 0 10px rgba(253, 224, 71, 0.4); }
 }
 
 .slot-count {
   position: absolute;
-  bottom: 1px;
-  right: 2px;
+  bottom: 2px;
+  right: 4px;
   font-family: 'Press Start 2P', monospace;
   font-size: 8px;
   font-weight: 900;
   color: #FFFFFF;
-  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+  text-shadow: 0 1px 3px #000, 1px 1px 0 #000, -1px -1px 0 #000;
 }
 
 .lucky-badge {
   position: absolute;
-  top: -4px;
-  left: -4px;
-  font-size: 11px;
+  top: -5px;
+  left: -5px;
+  font-size: 12px;
   line-height: 1;
-  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6));
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
   z-index: 10;
 }
 
-/* 楓之谷 Tooltip (黑底金邊) */
+/* 楓之谷尊爵黑金 Tooltip */
 .maple-tooltip {
-  background: rgba(18, 20, 24, 0.96);
-  border: 2px solid #E09822;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.8), inset 0 0 0 1px #FFE28A;
-  color: #FFFFFF;
-  border-radius: 4px;
-  padding: 8px 12px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(9, 13, 24, 0.98));
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(254, 240, 138, 0.25);
+  color: #F8FAFC;
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+/* 楓之谷尊爵 NPC 名牌標籤 */
+.maple-npc-tag {
+  background: rgba(9, 13, 24, 0.88);
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(254, 240, 138, 0.25);
+  color: #FDE68A;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  backdrop-filter: blur(8px);
 }
 
 /* 轉蛋機本體動畫 */
@@ -288,10 +477,10 @@ body::before {
 }
 @keyframes globeShake {
   0%,100% { transform: translate(0, 0) rotate(0deg); }
-  20% { transform: translate(-2px, 1px) rotate(-1.5deg); }
-  40% { transform: translate(2px, -1px) rotate(1.5deg); }
-  60% { transform: translate(-2px, -1px) rotate(-1deg); }
-  80% { transform: translate(2px, 1px) rotate(1deg); }
+  20% { transform: translate(-3px, 1px) rotate(-2deg); }
+  40% { transform: translate(3px, -1px) rotate(2deg); }
+  60% { transform: translate(-2px, -1px) rotate(-1.5deg); }
+  80% { transform: translate(2px, 1px) rotate(1.5deg); }
 }
 @keyframes ballDrop {
   0% { transform: translateY(-70px) scale(0.6); opacity: 0; }
@@ -300,255 +489,255 @@ body::before {
   85% { transform: translateY(0) scale(1.05); }
   100% { transform: translateY(0) scale(1); opacity: 1; }
 }
-
+@keyframes scaleIn {
+  0% { opacity: 0; transform: scale(0.96) translateY(6px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.animate-scale-in { animation: scaleIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
 .anim-knob { animation: knobTurn 0.8s ease-in-out; }
 .anim-shake { animation: globeShake 0.6s ease-in-out; }
 .anim-balldrop { animation: ballDrop 0.65s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
 
-/* 捲軸美化 */
+/* 現代極簡暗色捲軸 */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #DFD9CE; }
-::-webkit-scrollbar-thumb { background: #8C867C; border: 1px solid #EDE8DF; border-radius: 2px; }
-::-webkit-scrollbar-thumb:hover { background: #665F55; }
+::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 99px; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(251, 191, 36, 0.65); }
 
 /* ==========================================================================
-   楓之谷 BGM 音樂播放器與選曲視窗樣式
+   BGM 琉璃音樂播放器與選曲清單
    ========================================================================== */
 
-/* 頂部 BGM 播放條 */
 .maple-bgm-bar {
-  background: rgba(18, 26, 40, 0.92);
-  backdrop-filter: blur(8px);
-  border: 2px solid #D99B26;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(253,224,71,0.3);
-  border-radius: 9999px;
-  transition: all 0.2s ease;
+  background: rgba(13, 20, 36, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  transition: all 0.25s ease;
 }
 .maple-bgm-bar:hover {
-  border-color: #FBBF24;
-  box-shadow: 0 4px 18px rgba(245,158,11,0.35), inset 0 0 0 1px rgba(253,224,71,0.5);
+  border-color: rgba(251, 191, 36, 0.6);
+  box-shadow: 0 10px 32px rgba(245, 158, 11, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-/* 旋轉黑膠唱片 */
 .maple-vinyl {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: radial-gradient(circle, #FBBF24 20%, #111827 21%, #1f2937 40%, #111827 41%, #374151 60%, #111827 61%, #000000 100%);
-  border: 2px solid #D97706;
-  box-shadow: 0 0 6px rgba(245,158,11,0.5);
+  background: radial-gradient(circle, #FBBF24 22%, #0F172A 23%, #1E293B 44%, #0F172A 46%, #334155 66%, #020617 100%);
+  border: 2px solid #F59E0B;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
   flex-shrink: 0;
 }
-.maple-vinyl-playing {
-  animation: spinVinyl 3.5s linear infinite;
-}
+.maple-vinyl-playing { animation: spinVinyl 3.5s linear infinite; }
 @keyframes spinVinyl {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
-/* 音樂跳動頻譜條 */
 .maple-equalizer {
   display: flex;
   align-items: flex-end;
   gap: 2px;
-  height: 12px;
+  height: 14px;
   width: 14px;
 }
 .maple-eq-bar {
-  width: 2px;
-  background: #FBBF24;
-  border-radius: 1px;
+  width: 3px;
+  background: linear-gradient(180deg, #FEF08A, #F59E0B);
+  border-radius: 2px;
 }
-.maple-eq-playing .maple-eq-bar:nth-child(1) { animation: eqJump 0.8s ease-in-out infinite alternate; }
-.maple-eq-playing .maple-eq-bar:nth-child(2) { animation: eqJump 0.6s ease-in-out infinite alternate 0.2s; }
-.maple-eq-playing .maple-eq-bar:nth-child(3) { animation: eqJump 0.9s ease-in-out infinite alternate 0.4s; }
+.maple-eq-playing .maple-eq-bar:nth-child(1) { animation: eqJump 0.75s ease-in-out infinite alternate; }
+.maple-eq-playing .maple-eq-bar:nth-child(2) { animation: eqJump 0.55s ease-in-out infinite alternate 0.2s; }
+.maple-eq-playing .maple-eq-bar:nth-child(3) { animation: eqJump 0.85s ease-in-out infinite alternate 0.35s; }
 @keyframes eqJump {
   0% { height: 3px; }
-  100% { height: 12px; }
+  100% { height: 14px; }
 }
 
-/* 自訂音量滑桿 */
 .maple-volume-slider {
   -webkit-appearance: none;
   appearance: none;
   height: 4px;
-  border-radius: 2px;
-  background: #374151;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, 0.35);
   outline: none;
-  transition: background 0.15s;
 }
 .maple-volume-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
   background: #FBBF24;
-  border: 1px solid #B45309;
+  border: 2px solid #FFFFFF;
   cursor: pointer;
-  box-shadow: 0 0 4px rgba(245,158,11,0.8);
-}
-.maple-volume-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
 }
 
-/* BGM 歌曲清單項目 */
 .bgm-track-item {
-  transition: all 0.15s;
+  transition: all 0.16s ease;
   cursor: pointer;
   border-left: 3px solid transparent;
+  border-radius: 10px;
 }
 .bgm-track-item:hover {
-  background: rgba(254, 243, 199, 0.9);
-  border-left-color: #D97706;
-  transform: translateX(2px);
+  background: rgba(251, 191, 36, 0.12) !important;
+  border-left-color: #FBBF24;
+  transform: translateX(3px);
 }
 .bgm-track-item.is-active {
-  background: #FEF3C7 !important;
-  border-left-color: #B45309 !important;
-  box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.4);
+  background: rgba(245, 158, 11, 0.2) !important;
+  border-left-color: #FDE047 !important;
+  box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.45);
 }
 
 /* ==========================================================================
-   自由市場場景 (Free Market Hub) 樣式
+   自由市場電影感主舞台 (Free Market Hero Hub)
    ========================================================================== */
 
-/* 自由市場舞台卡片 */
 .free-market-stage {
-  background: rgba(14, 25, 41, 0.72);
-  border: 3px solid #547397;
-  border-radius: 8px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 0 20px rgba(84, 115, 151, 0.3);
-  backdrop-filter: blur(8px);
+  background: linear-gradient(160deg, rgba(13, 21, 40, 0.78) 0%, rgba(9, 14, 28, 0.88) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 22px;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   position: relative;
+  overflow: hidden;
+}
+.free-market-stage::before {
+  content: "";
+  position: absolute;
+  top: -120px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 75%;
+  height: 220px;
+  background: radial-gradient(ellipse, rgba(251, 191, 36, 0.15) 0%, transparent 70%);
+  pointer-events: none;
 }
 
-/* 經典對話氣泡 (Maple Speech Bubble) */
+/* 現代琉璃氣泡 */
 .maple-bubble {
   position: relative;
-  background: #FFFFFF;
-  border: 2px solid #2B3A4A;
-  border-radius: 12px;
-  padding: 6px 12px;
-  color: #1F2937;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(241, 245, 249, 0.94));
+  border: 1.5px solid rgba(251, 191, 36, 0.85);
+  border-radius: 9999px;
+  padding: 6px 14px;
+  color: #0F172A;
   font-size: 11px;
-  font-weight: 700;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), 0 0 12px rgba(251, 191, 36, 0.25);
   white-space: nowrap;
-  animation: bubbleFloat 2.4s ease-in-out infinite alternate;
+  animation: bubbleFloat 2.6s ease-in-out infinite alternate;
   pointer-events: none;
 }
 .maple-bubble::after {
   content: "";
   position: absolute;
-  bottom: -7px;
+  bottom: -6px;
   left: 50%;
   transform: translateX(-50%);
-  border-width: 7px 6px 0 6px;
+  border-width: 6px 6px 0 6px;
   border-style: solid;
-  border-color: #FFFFFF transparent transparent transparent;
+  border-color: #F8FAFC transparent transparent transparent;
 }
-.maple-bubble::before {
-  content: "";
-  position: absolute;
-  bottom: -9px;
-  left: 50%;
-  transform: translateX(-50%);
-  border-width: 9px 8px 0 8px;
-  border-style: solid;
-  border-color: #2B3A4A transparent transparent transparent;
-}
-
 @keyframes bubbleFloat {
   0% { transform: translateY(0); }
-  100% { transform: translateY(-6px); }
+  100% { transform: translateY(-5px); }
 }
 
-/* 互動 NPC 實體 */
+/* 自由市場互動 NPC 聚光燈卡片 */
 .market-npc {
   position: relative;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
-  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-  padding: 10px;
+  padding: 22px 20px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(30, 41, 69, 0.45) 0%, rgba(15, 23, 42, 0.72) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  min-width: 240px;
 }
 .market-npc:hover {
   transform: translateY(-6px);
+  border-color: rgba(251, 191, 36, 0.65);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.14) 0%, rgba(15, 23, 42, 0.85) 100%);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 28px rgba(245, 158, 11, 0.22);
+}
+.market-npc.npc-gm:hover {
+  border-color: rgba(56, 189, 248, 0.7);
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.15) 0%, rgba(15, 23, 42, 0.85) 100%);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 28px rgba(56, 189, 248, 0.25);
 }
 .market-npc .npc-sprite {
-  transition: all 0.25s ease;
+  transition: all 0.28s ease;
   image-rendering: pixelated;
 }
 .market-npc:hover .npc-sprite {
-  filter: drop-shadow(0 0 14px rgba(253, 224, 71, 0.9));
-  transform: scale(1.08);
+  filter: drop-shadow(0 0 18px rgba(253, 224, 71, 0.85));
+  transform: scale(1.07);
 }
 .market-npc.npc-gm:hover .npc-sprite {
-  filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.95)) drop-shadow(0 0 4px #FFFFFF);
+  filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.9)) drop-shadow(0 0 4px #FFFFFF);
 }
 
-/* NPC 地面陰影 */
 .npc-floor-shadow {
-  width: 70px;
-  height: 12px;
-  background: radial-gradient(ellipse at center, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 70%);
+  width: 90px;
+  height: 14px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0) 70%);
   border-radius: 50%;
   margin-top: -6px;
 }
 
 /* ==========================================================================
-   神匠之垂衝裝備鍛造所 (Forge Window) 樣式與楓之谷經典楓葉特效
+   神匠之垂鍛造所現代奧術樣式
    ========================================================================== */
 
-/* 衝卷鍛造所鐵砧大卡 */
-.forge-panel {
-  background: #EDE8DF;
-  border: 3px solid;
-  border-color: #A3A8AF #383E45 #2A3037 #C7CCD4;
-  box-shadow: 0 12px 35px rgba(0,0,0,0.85);
-  border-radius: 4px;
-}
-
-/* 鍛造裝備大插槽 */
 .forge-equip-slot {
-  width: 72px;
-  height: 72px;
-  background: radial-gradient(circle, #FFFBEB 0%, #FEF3C7 60%, #FDE68A 100%);
-  border: 3px solid #B45309;
-  border-radius: 8px;
-  box-shadow: inset 0 2px 6px rgba(0,0,0,0.25), 0 4px 12px rgba(180, 83, 9, 0.35);
+  width: 78px;
+  height: 78px;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.22) 0%, rgba(15, 23, 42, 0.92) 75%);
+  border: 2px solid rgba(251, 191, 36, 0.75);
+  border-radius: 16px;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5), 0 0 22px rgba(245, 158, 11, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
 }
 
-/* 卷軸選擇清單卡片 */
 .scroll-item-card {
-  background: #FFFFFF;
-  border: 2px solid #CBD5E1;
-  border-radius: 6px;
-  padding: 8px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 12px;
+  padding: 10px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  color: #F1F5F9;
+  transition: all 0.18s ease;
 }
 .scroll-item-card:hover {
-  border-color: #F59E0B;
-  background: #FFFBEB;
+  border-color: rgba(251, 191, 36, 0.7);
+  background: rgba(30, 41, 69, 0.85);
   transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(245, 158, 11, 0.2);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), 0 0 12px rgba(245, 158, 11, 0.18);
 }
 .scroll-item-card.is-selected {
-  border-color: #D97706 !important;
-  background: #FEF3C7 !important;
-  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.5);
+  border-color: #FBBF24 !important;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(15, 23, 42, 0.9)) !important;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.45), 0 8px 20px rgba(245, 158, 11, 0.22);
 }
 
 /* --------------------------------------------------------------------------
