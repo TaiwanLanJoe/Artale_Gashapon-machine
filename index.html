@@ -13,16 +13,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Press+Start+2P&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 
 <!-- 引入獨立楓之谷樣式表 -->
-<link rel="stylesheet" href="style.css?v=20261225_v5_studio">
+<link rel="stylesheet" href="style.css?v=20261225_v6_client">
 
 <!-- 引入獨立轉蛋機率表資料庫 -->
-<script src="pools.js?v=20261225_v5_studio"></script>
+<script src="pools.js?v=20261225_v6_client"></script>
 
 <!-- 引入楓之谷 1,366 首官方背景音樂庫 -->
-<script src="bgm-data.js?v=20261225_v5_studio"></script>
+<script src="bgm-data.js?v=20261225_v6_client"></script>
 
 <!-- 引入 Artale 裝備與卷軸資料庫以及經典音效系統 -->
-<script src="scroll-data.js?v=20261225_v5_studio"></script>
+<script src="scroll-data.js?v=20261225_v6_client"></script>
 
 <!-- 引入 YouTube Iframe Player API -->
 <script>
@@ -52,79 +52,84 @@
 </script>
 </head>
 
-<body class="py-3 px-2.5 sm:p-5 md:p-6 flex flex-col items-center justify-start min-h-screen">
+<body class="py-3 px-2.5 sm:p-5 flex flex-col items-center justify-start min-h-screen">
 
-<div id="app" class="relative z-10 w-full max-w-6xl">
+<!-- 動態主題環境粒子層 (飄雪 / 楓葉 / 奧術星火 / 聖光羽) -->
+<canvas id="ambient-canvas"></canvas>
 
-  <!-- ================= 單一整合式頂部懸浮導覽列 (Unified Top Bar) ================= -->
-  <header class="topbar mb-5 font-tc">
-    <!-- 左側品牌 -->
-    <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" @click="currentView = 'market'">
-      <div class="brand-mark">
+<div id="app" class="relative z-10 w-full max-w-6xl flex flex-col min-h-[calc(100vh-2rem)]">
+
+  <!-- ================= 頂部極簡遊戲 HUD ================= -->
+  <header class="hud-bar mb-3 font-tc">
+    <!-- 左：品牌 -->
+    <div class="flex items-center gap-2.5 cursor-pointer shrink-0" @click="currentView = 'market'">
+      <div class="brand-emblem">
         <svg viewBox="0 0 24 24" class="w-5 h-5 text-white" fill="currentColor">
           <path d="M12 2L9.8 7.6L6.2 6.1L7.3 10.6L3 10.2L6.8 14.3L5.4 16.5L10.8 16.2L11.2 22H12.8L13.2 16.2L18.6 16.5L17.2 14.3L21 10.2L16.7 10.6L17.8 6.1L14.2 7.6L12 2Z"/>
         </svg>
       </div>
-      <div class="leading-tight hidden xs:block">
-        <div class="text-sm font-black tracking-tight text-white">ARTALE</div>
-        <div class="text-[10px] text-white/55 font-medium">MapleStory Worlds</div>
+      <div class="hidden sm:block leading-tight">
+        <div class="text-sm font-black tracking-tight text-white flex items-center gap-1.5">
+          <span>ARTALE</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        </div>
+        <div class="text-[10px] text-white/50 font-medium">Interactive Client</div>
       </div>
     </div>
 
-    <!-- 中央三合一場景切換 -->
-    <nav class="nav-pills">
-      <button class="nav-pill" :class="{ active: currentView === 'market' }" @click="currentView = 'market'">
+    <!-- 中：三場景導覽 -->
+    <nav class="hud-nav">
+      <button class="hud-nav-btn" :class="{ active: currentView === 'market' }" @click="currentView = 'market'">
         <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>自由市場</span>
       </button>
-      <button class="nav-pill" :class="{ active: currentView === 'gacha' }" @click="currentView = 'gacha'">
+      <button class="hud-nav-btn" :class="{ active: currentView === 'gacha' }" @click="currentView = 'gacha'">
         <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="7"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
         <span>轉蛋機</span>
       </button>
-      <button class="nav-pill is-forge" :class="{ active: currentView === 'forge' }" @click="currentView = 'forge'">
+      <button class="hud-nav-btn is-forge" :class="{ active: currentView === 'forge' }" @click="currentView = 'forge'">
         <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
         <span>神匠之垂</span>
       </button>
     </nav>
 
-    <!-- 右側整合式迷你 BGM 播放器 -->
+    <!-- 右：抽屜快捷鍵 + 迷你 BGM -->
     <div class="relative flex items-center gap-1.5 shrink-0">
-      <div class="bgm-pill">
-        <div class="maple-vinyl cursor-pointer" :class="{ 'maple-vinyl-playing': isPlayingBgm }" @click="toggleBgmPlay" :title="isPlayingBgm ? '暫停音樂' : '播放音樂'">
+      <button class="hud-pill-btn" @click="openDrawer('inventory')" title="開啟背包 (快捷鍵 I)">
+        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="hidden md:inline">背包</span>
+        <span class="font-mono font-black text-amber-300 text-[11px]">{{ inventoryTotalCount }}</span>
+      </button>
+
+      <button class="hud-pill-btn hidden sm:inline-flex" @click="openDrawer('pool')" title="官方機率表 (快捷鍵 P)">
+        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span class="hidden lg:inline">機率</span>
+      </button>
+
+      <!-- 迷你 BGM 控制 -->
+      <div class="flex items-center gap-1 pl-1 pr-1.5 py-1 rounded-full bg-white/8 border border-white/12">
+        <div class="maple-vinyl cursor-pointer" :class="{ 'maple-vinyl-playing': isPlayingBgm }" @click="toggleBgmPlay" :title="currentBgmTitle">
           <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
         </div>
-
-        <button @click="isBgmModalOpen = true" class="hidden md:flex flex-col text-left min-w-0 max-w-[120px] px-1 cursor-pointer group" :title="currentBgmTitle + ' (點擊選曲)'">
-          <span class="text-[11px] font-bold text-white truncate group-hover:text-amber-300 transition-colors">{{ currentBgmTitle }}</span>
-          <span class="text-[9px] text-white/50 truncate">{{ isPlayingBgm ? 'Playing · 1,366 首' : '點擊播放 BGM' }}</span>
+        <button @click="toggleBgmPlay" class="bgm-icon-btn is-play" :title="isPlayingBgm ? '暫停 BGM' : '播放 BGM'">
+          <svg v-if="isPlayingBgm" viewBox="0 0 24 24" class="w-3 h-3" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+          <svg v-else viewBox="0 0 24 24" class="w-3 h-3 ml-0.5" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
         </button>
-
-        <button @click="toggleBgmPlay" class="bgm-icon-btn is-play" :title="isPlayingBgm ? '暫停' : '播放'">
-          <svg v-if="isPlayingBgm" viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
-          <svg v-else viewBox="0 0 24 24" class="w-3.5 h-3.5 ml-0.5" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <button @click="playRandomBgm" class="bgm-icon-btn hidden md:inline-flex" title="下一首">
+          <svg viewBox="0 0 24 24" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
         </button>
-
-        <button @click="playRandomBgm" class="bgm-icon-btn hidden sm:inline-flex" title="下一首隨機 BGM">
-          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+        <button @click="isBgmModalOpen = true" class="bgm-icon-btn" title="開啟 1,366 首音樂庫">
+          <svg viewBox="0 0 24 24" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         </button>
-
-        <button @click="toggleLoopMode" class="bgm-icon-btn hidden lg:inline-flex" :class="{ 'is-active': bgmLoopMode === 'single' }" :title="bgmLoopMode === 'single' ? '單曲循環中' : '隨機輪播中'">
-          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-        </button>
-
-        <button @click="isBgmModalOpen = true" class="bgm-icon-btn" title="開啟音樂庫 (1,366 首)">
-          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-        </button>
-
-        <button @click="showBgmVideo = !showBgmVideo" class="bgm-icon-btn hidden sm:inline-flex" :class="{ 'is-active': showBgmVideo }" title="顯示/收合 YouTube 播放器">
-          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
+        <button @click="showBgmVideo = !showBgmVideo" class="bgm-icon-btn hidden sm:inline-flex" :class="{ 'is-active': showBgmVideo }" title="展開 YouTube 播放器">
+          <svg viewBox="0 0 24 24" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
         </button>
       </div>
 
-      <!-- YouTube 隱藏/展開迷你播放器彈層 -->
-      <div v-show="showBgmVideo" class="absolute top-12 right-0 z-50 bg-zinc-950/95 p-2 rounded-2xl border border-white/15 shadow-2xl animate-scale-in">
-        <div class="flex items-center justify-between gap-2 px-1 pb-1.5 mb-1.5 border-b border-white/10 text-[11px] text-white/80">
-          <span class="truncate max-w-[170px] font-bold">{{ currentBgmTitle }}</span>
+      <!-- YouTube 迷你展開彈層 -->
+      <div v-show="showBgmVideo" class="absolute top-12 right-0 z-50 bg-slate-950/95 p-2.5 rounded-2xl border border-white/15 shadow-2xl animate-scale-in">
+        <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-white/10 text-[11px] text-white/85">
+          <span class="truncate max-w-[160px] font-bold">{{ currentBgmTitle }}</span>
           <div class="flex items-center gap-2">
             <input type="range" min="0" max="100" v-model.number="bgmVolume" @input="onVolumeChange" class="maple-volume-slider w-14" title="音量">
             <button @click="showBgmVideo = false" class="text-white/60 hover:text-white font-bold">✕</button>
@@ -135,533 +140,358 @@
     </div>
   </header>
 
-  <!-- ================= 場景 1: 自由市場首頁 (Editorial Free Market Hub) ================= -->
-  <section v-if="currentView === 'market'" class="animate-scale-in font-tc flex flex-col gap-6 py-2 sm:py-4">
+  <!-- ================= 楓之谷經典全服廣播跑馬燈 ================= -->
+  <div v-if="broadcastMsg" class="maple-broadcast mb-3 px-4 py-2 flex items-center justify-between gap-3 text-xs sm:text-sm font-black font-tc">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="px-2 py-0.5 rounded bg-yellow-300 text-slate-950 text-[10px] font-black shrink-0">全服廣播</span>
+      <span class="truncate">{{ broadcastMsg }}</span>
+    </div>
+    <button @click="broadcastMsg = ''" class="text-sky-200 hover:text-white text-xs shrink-0">✕</button>
+  </div>
 
-    <!-- 浮空標題與統計指標 (讓自由市場背景自然透出) -->
+  <!-- ================= 場景 1: 全螢幕沉浸式自由市場 (Free Market) ================= -->
+  <section v-if="currentView === 'market'" class="flex-1 flex flex-col justify-between py-2 sm:py-5 animate-scale-in font-tc">
+
+    <!-- 頂部浮空世界觀標題與即時數據 -->
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 px-1">
       <div>
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/12 border border-white/20 backdrop-blur-md text-[11px] font-bold text-amber-200 mb-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950/55 border border-amber-400/35 backdrop-blur-md text-[11px] font-bold text-amber-200 mb-2.5">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>官方完整機率庫 · {{ allPools.length }} 大轉蛋機台即時同步</span>
+          <span>1 洞 · 自由市場 · 收錄 {{ allPools.length }} 座官方機率轉蛋池</span>
         </div>
-        <h1 class="hero-heading">自由市場 · 冒險家據點</h1>
-        <p class="hero-caption mt-1.5">點選下方任一據點，體驗 100% 還原的 Artale 轉蛋機率與神匠衝卷手感</p>
+        <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-[0_6px_24px_rgba(0,0,0,0.8)]">
+          Artale 自由市場
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-200/85 mt-1.5 drop-shadow">
+          直接點擊場景中的 NPC 開始遊玩 · 支援快捷鍵 <kbd class="px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-mono">I</kbd> 背包 / <kbd class="px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-mono">P</kbd> 機率表
+        </p>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <div class="hero-metric">
-          <span class="text-white/60">背包收納</span>
-          <b>{{ inventoryTotalCount }}</b>
-        </div>
-        <div class="hero-metric">
-          <span class="text-white/60">歐皇紀錄</span>
-          <b>{{ luckyPullsCount }}</b>
-        </div>
+        <button @click="openDrawer('stats')" class="px-3.5 py-2 rounded-2xl bg-slate-950/60 hover:bg-slate-900/80 border border-white/15 backdrop-blur-md text-xs font-bold text-slate-200 flex items-center gap-2 transition-all cursor-pointer">
+          <span class="text-slate-400">累計模擬花費</span>
+          <span class="font-mono font-black text-amber-300">NT$ {{ (totalPulls * ticketPriceNtd).toLocaleString() }}</span>
+        </button>
+        <button @click="openDrawer('stats')" class="px-3.5 py-2 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 backdrop-blur-md text-xs font-bold text-amber-200 flex items-center gap-2 transition-all cursor-pointer">
+          <span>★ 歐皇紀錄</span>
+          <span class="font-mono font-black text-yellow-300">{{ luckyPullsCount }}</span>
+        </button>
       </div>
     </div>
 
-    <!-- 兩大藝廊級入口卡片 -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+    <!-- 中央開放式自由市場 NPC 實景站位 (無白框束縛!) -->
+    <div class="flex-1 flex flex-col sm:flex-row items-center justify-center gap-8 sm:gap-20 md:gap-32 py-8 sm:py-12">
 
-      <!-- 入口 1: 楓之谷轉蛋機 -->
-      <div class="hub-card group" @click="currentView = 'gacha'">
-        <div class="hub-arch mb-5">
-          <div class="hub-pill absolute top-3.5 left-3.5 z-10">
-            <span>🎰 最新【聖誕冬日】轉蛋已上架！點擊進入</span>
-          </div>
+      <!-- NPC 1: 楓之谷轉蛋機 -->
+      <div class="npc-entity group" @click="currentView = 'gacha'">
+        <div class="npc-speech mb-4">
+          <span>🎰 最新【聖誕冬日】轉蛋已上架！點擊進入</span>
+        </div>
+
+        <div class="relative flex flex-col items-center">
           <img src="./images/gachapon-npc.webp" alt="楓之谷轉蛋機"
-               class="hub-sprite w-32 sm:w-36 h-auto object-contain mt-8" />
+               class="npc-sprite w-44 sm:w-52 h-auto object-contain relative z-10" />
+          <div class="npc-rune"></div>
         </div>
 
-        <div class="w-full flex items-end justify-between gap-3 mb-4 px-1">
-          <div>
-            <h2 class="text-xl font-black text-zinc-900 tracking-tight">楓之谷轉蛋機</h2>
-            <p class="text-xs text-zinc-500 mt-0.5">收錄 {{ allPools.length }} 座官方機率池 · 支援連抽與歐皇統計</p>
-          </div>
-          <span class="text-xs font-extrabold text-orange-600 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-full shrink-0">
-            {{ activePool.shortName }}
-          </span>
+        <div class="npc-nameplate mt-3 flex items-center gap-2 relative z-10">
+          <span>楓之谷轉蛋機</span>
+          <span class="text-[10px] text-amber-400/90 font-normal">{{ activePool.shortName }}</span>
         </div>
-
-        <button class="btn-primary w-full py-3 text-sm">
-          <span>進入轉蛋機</span>
-          <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </button>
+        <span class="mt-2 text-[11px] font-bold text-amber-200/80 opacity-80 group-hover:opacity-100 transition-opacity">點擊開始抽獎 →</span>
       </div>
 
-      <!-- 入口 2: 神匠之垂鍛造所 -->
-      <div class="hub-card is-forge group" @click="currentView = 'forge'">
-        <div class="hub-arch mb-5">
-          <div class="hub-pill absolute top-3.5 left-3.5 z-10">
-            <span>Artale 官方圖鑑 · 0ms 原版音效</span>
-          </div>
+      <!-- NPC 2: 神匠之垂 (GM) -->
+      <div class="npc-entity is-gm group" @click="currentView = 'forge'">
+        <div class="npc-speech mb-4">
+          <span>🔨 Artale 官方圖鑑 · 0ms 原版音效衝卷</span>
+        </div>
+
+        <div class="relative flex flex-col items-center">
           <img src="./images/gm.png" alt="神匠之垂"
-               class="hub-sprite w-24 sm:w-28 h-auto object-contain mt-6" />
+               class="npc-sprite w-32 sm:w-36 h-auto object-contain relative z-10" />
+          <div class="npc-rune"></div>
         </div>
 
-        <div class="w-full flex items-end justify-between gap-3 mb-4 px-1">
-          <div>
-            <h2 class="text-xl font-black text-zinc-900 tracking-tight">神匠之垂鍛造所</h2>
-            <p class="text-xs text-zinc-500 mt-0.5">10% · 60% · 100% · 詛咒 30%/70% · 渾沌 · 純白卷軸</p>
+        <div class="npc-nameplate mt-3 flex items-center gap-2 relative z-10">
+          <span>神匠之垂</span>
+          <span class="text-[10px] text-sky-300/90 font-normal">GM 鍛造所</span>
+        </div>
+        <span class="mt-2 text-[11px] font-bold text-sky-200/80 opacity-80 group-hover:opacity-100 transition-opacity">點擊衝裝備卷軸 →</span>
+      </div>
+
+    </div>
+
+    <!-- 底部極簡提示條 -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-slate-950/50 border border-white/10 backdrop-blur-md text-[11px] text-slate-300">
+      <span>背景音樂：<strong class="text-amber-300">{{ currentBgmTitle }}</strong></span>
+      <div class="flex items-center gap-3">
+        <button @click="openDrawer('inventory')" class="hover:text-amber-300 font-bold cursor-pointer">背包 ({{ inventoryTotalCount }})</button>
+        <span class="text-white/20">·</span>
+        <button @click="openDrawer('stats')" class="hover:text-amber-300 font-bold cursor-pointer">歐皇統計</button>
+        <span class="text-white/20">·</span>
+        <button @click="openDrawer('pool')" class="hover:text-amber-300 font-bold cursor-pointer">官方機率表</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 場景 2: 全舞台轉蛋機 (Full-Stage Gachapon) ================= -->
+  <section v-if="currentView === 'gacha'" class="flex-1 flex flex-col gap-4 animate-scale-in font-tc">
+
+    <!-- 主舞台大卡 (100% 寬度聚焦在轉蛋機!) -->
+    <div class="glass-panel p-5 sm:p-7 flex flex-col items-center relative overflow-hidden">
+
+      <!-- 頂部機台資訊與快捷抽屜工具 -->
+      <div class="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 relative z-10">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[10px] font-black uppercase tracking-wider">{{ activeTheme.toUpperCase() }} THEME</span>
+            <span class="text-xs text-slate-400 font-bold">共 {{ activePool.items.length }} 項道具</span>
           </div>
-          <span class="text-xs font-extrabold text-blue-600 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full shrink-0">
-            楓葉特效
+          <h2 class="text-xl sm:text-2xl font-black text-white mt-1">{{ activePool.name }}</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5 max-w-xl">{{ activePool.description }}</p>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <button @click="openChaseModal()" class="btn-glass px-3.5 py-2 text-xs border-amber-400/45 text-amber-200 hover:bg-amber-500/20">
+            <span>🎯</span>
+            <span>抽到出貨為止</span>
+          </button>
+          <button @click="openDrawer('pool')" class="btn-glass px-3.5 py-2 text-xs">
+            <span>📜 機率表</span>
+          </button>
+          <button @click="openDrawer('stats')" class="btn-glass px-3.5 py-2 text-xs">
+            <span>📊 統計 ({{ totalPulls }})</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 轉蛋機視覺中心舞台 -->
+      <div class="relative w-full py-6 sm:py-8 flex flex-col items-center justify-center select-none">
+        <!-- 主題光暈 -->
+        <div class="absolute w-72 h-72 rounded-full blur-3xl pointer-events-none opacity-60"
+             :style="{ background: activeTheme === 'xmas' ? 'radial-gradient(circle, rgba(125,211,252,0.5), transparent 70%)' : (activeTheme === 'witch' ? 'radial-gradient(circle, rgba(168,85,247,0.5), transparent 70%)' : 'radial-gradient(circle, rgba(251,191,36,0.5), transparent 70%)') }"></div>
+
+        <div class="relative z-10 flex flex-col items-center">
+          <img src="./images/gachapon-npc.webp"
+               alt="Artale Gachapon Machine"
+               class="w-44 sm:w-52 h-auto object-contain filter drop-shadow-[0_20px_30px_rgba(0,0,0,0.75)] transition-all"
+               :class="{ 'anim-shake': isSpinning }"
+               style="image-rendering: pixelated;" />
+
+          <div v-if="rollingBall.show" class="absolute -bottom-2 right-0 anim-balldrop z-30">
+            <div class="w-9 h-9 rounded-full border-2 border-white flex items-center justify-center shadow-xl transform -rotate-12"
+                 :style="{ background: rollingBall.color }">
+              <div class="w-3 h-3 bg-white/85 rounded-full -mt-2 -ml-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 漂浮大獎預覽膠囊 -->
+        <div class="relative z-10 mt-4 flex flex-wrap items-center justify-center gap-1.5 max-w-2xl">
+          <span class="text-[11px] text-slate-400 font-bold mr-1">本池大獎：</span>
+          <span v-for="top in activePool.items.slice(0, 3)" :key="top.name"
+                @click="openChaseModal(top.name)"
+                class="px-2.5 py-1 rounded-full bg-amber-400/12 border border-amber-400/35 text-amber-200 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer hover:bg-amber-400/25 transition-all"
+                title="點擊開啟「抽到出貨為止」模擬">
+            <img :src="top.icon" :alt="top.name" class="w-4 h-4 object-contain" />
+            <span>{{ top.name }}</span>
+            <span class="font-mono text-[10px] text-amber-300/80">{{ (top.weight * 100).toFixed(4) }}%</span>
           </span>
         </div>
+      </div>
 
-        <button class="btn-blue w-full py-3 text-sm">
-          <span>前往裝備鍛造</span>
-          <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <!-- 懸浮抽獎控制 Dock -->
+      <div class="w-full max-w-2xl glass-well p-4 flex flex-col gap-3 relative z-10">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button v-for="cnt in [1, 10, 50, 100]" :key="cnt" type="button"
+                    @click="customPullCount = cnt"
+                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer"
+                    :class="customPullCount === cnt ? 'bg-amber-400 text-slate-950 border-amber-300 shadow' : 'bg-white/5 text-slate-200 border-white/10 hover:bg-white/10'">
+              {{ cnt === 10 ? '10 連' : cnt + ' 抽' }}
+            </button>
+            <input type="number" min="1" max="1000" v-model.number="customPullCount"
+                   class="dark-input w-20 py-1.5 px-2 text-center text-xs font-black"
+                   placeholder="自訂">
+          </div>
+
+          <div class="flex items-center gap-3 text-xs">
+            <label class="flex items-center gap-1.5 text-slate-300 font-bold cursor-pointer">
+              <input type="checkbox" v-model="skipAnimation" class="rounded accent-amber-400 w-3.5 h-3.5">
+              <span>跳過動畫</span>
+            </label>
+            <div class="flex items-center gap-1 text-slate-400 text-[11px]" title="設定單抽台幣價格用於花費統計">
+              <span>NT$</span>
+              <input type="number" min="1" max="999" v-model.number="ticketPriceNtd" class="dark-input w-12 py-0.5 px-1 text-center text-[11px] font-mono">
+              <span>/抽</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-glow w-full py-3.5 text-base"
+                :disabled="isSpinning || !customPullCount || customPullCount < 1"
+                @click="doPull(customPullCount)">
+          <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>開始轉蛋 · {{ customPullCount || 0 }} 次 (約 NT$ {{ ((customPullCount || 0) * ticketPriceNtd).toLocaleString() }})</span>
+        </button>
+
+        <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
+          <span>累計 <strong class="text-white font-mono">{{ totalPulls }}</strong> 抽 · 模擬總花費 <strong class="text-amber-300 font-mono">NT$ {{ (totalPulls * ticketPriceNtd).toLocaleString() }}</strong></span>
+          <span class="text-amber-300 font-bold">★ 歐皇 {{ luckyPullsCount }} 次</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 底部橫向「實體轉蛋票券卡帶牆」 -->
+    <div class="glass-panel p-3.5 flex flex-col gap-2">
+      <div class="flex items-center justify-between px-1">
+        <span class="text-xs font-extrabold text-slate-300">切換轉蛋機台 ({{ allPools.length }} 座官方機率池)</span>
+        <span class="text-[11px] text-slate-400">左右滑動選擇票券</span>
+      </div>
+      <div class="flex items-stretch gap-2.5 overflow-x-auto pb-1.5">
+        <button v-for="p in allPools" :key="p.id" type="button"
+                @click="selectedPoolId = p.id; onSwitchPool()"
+                class="ticket-card text-left"
+                :class="{ active: selectedPoolId === p.id }">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-white truncate">{{ p.shortName }}</span>
+            <span v-if="p.isNew" class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[8px] font-black animate-pulse">NEW</span>
+          </div>
+          <span class="text-[10px] text-slate-400 truncate max-w-[150px]">{{ p.name }}</span>
+          <span class="text-[10px] font-mono text-amber-300/80 mt-0.5">{{ p.items.length }} 項道具</span>
         </button>
       </div>
-
     </div>
+
   </section>
 
-  <!-- ================= 場景 2: 轉蛋機工作室 (Gachapon Studio) ================= -->
-  <section v-if="currentView === 'gacha'" class="animate-scale-in font-tc flex flex-col gap-3">
+  <!-- ================= 場景 3: 神匠之垂鍛造所 (Full-Stage Obsidian Forge) ================= -->
+  <section v-if="currentView === 'forge'" class="flex-1 flex flex-col gap-4 animate-scale-in font-tc">
 
-    <!-- 行動端視圖切換列 -->
-    <div class="lg:hidden flex items-center gap-1 p-1 rounded-2xl bg-zinc-950/75 border border-white/15 backdrop-blur-xl">
-      <button @click="mobileViewMode = 'gacha'" class="flex-1 py-2 text-xs font-bold rounded-xl transition-all" :class="mobileViewMode === 'gacha' ? 'bg-white text-zinc-900 shadow' : 'text-white/75'">轉蛋機</button>
-      <button @click="mobileViewMode = 'inventory'; activeTab = 'inventory'" class="flex-1 py-2 text-xs font-bold rounded-xl transition-all" :class="mobileViewMode === 'inventory' && activeTab === 'inventory' ? 'bg-white text-zinc-900 shadow' : 'text-white/75'">背包 ({{ inventoryTotalCount }})</button>
-      <button @click="mobileViewMode = 'inventory'; activeTab = 'stats'" class="flex-1 py-2 text-xs font-bold rounded-xl transition-all" :class="mobileViewMode === 'inventory' && activeTab === 'stats' ? 'bg-white text-zinc-900 shadow' : 'text-white/75'">統計</button>
-      <button @click="mobileViewMode = 'inventory'; activeTab = 'pool'" class="flex-1 py-2 text-xs font-bold rounded-xl transition-all" :class="mobileViewMode === 'inventory' && activeTab === 'pool' ? 'bg-white text-zinc-900 shadow' : 'text-white/75'">機率</button>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-      <!-- 左欄：機台切換 + 舞台 + 抽獎控制 (5 Cols) -->
-      <div class="lg:col-span-5 flex flex-col gap-4" :class="{ 'hidden lg:flex': mobileViewMode === 'inventory' }">
-        <div class="studio-card p-4 sm:p-5 flex flex-col gap-4">
-
-          <!-- 機台標題與切換晶片 -->
-          <div class="flex flex-col gap-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-[11px] font-bold text-orange-600 uppercase tracking-wider">Gachapon Pool</div>
-                <h2 class="text-base font-black text-zinc-900 truncate">{{ activePool.name }}</h2>
-              </div>
-              <span class="text-[11px] font-bold text-zinc-500 bg-zinc-100 px-2.5 py-1 rounded-full shrink-0">{{ activePool.items.length }} 項</span>
-            </div>
-
-            <div class="grid grid-cols-2 gap-1.5">
-              <button v-for="p in allPools" :key="p.id" type="button"
-                      class="pool-chip w-full" :class="{ active: selectedPoolId === p.id }"
-                      @click="selectedPoolId = p.id; onSwitchPool()">
-                <span class="truncate">{{ p.shortName }}</span>
-                <span v-if="p.isNew" class="new-dot">NEW</span>
-              </button>
-            </div>
+    <!-- 頂部精簡裝備選擇列 -->
+    <div class="glass-panel p-3.5 sm:p-4 flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-black text-white">選擇鍛造裝備</span>
+          <div class="inline-flex p-0.5 rounded-xl bg-white/5 border border-white/10">
+            <button @click="forgeEquipSource = 'presets'" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer" :class="forgeEquipSource === 'presets' ? 'bg-amber-400 text-slate-950' : 'text-slate-300'">經典圖鑑</button>
+            <button @click="forgeEquipSource = 'inventory'" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer" :class="forgeEquipSource === 'inventory' ? 'bg-amber-400 text-slate-950' : 'text-slate-300'">背包 ({{ equipInventoryList.length }})</button>
           </div>
+        </div>
+        <span class="text-[11px] text-sky-300/85 hidden sm:inline">快捷鍵：選定卷軸後可直接按 <kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-white">Space</kbd> 連衝</span>
+      </div>
 
-          <!-- 轉蛋機展示舞台 -->
-          <div class="gacha-stage select-none">
-            <div class="relative z-10 flex flex-col items-center">
-              <img src="./images/gachapon-npc.webp"
-                   alt="Artale Gachapon Machine"
-                   class="w-[138px] sm:w-[156px] h-auto object-contain transition-all"
-                   style="image-rendering: pixelated; filter: drop-shadow(0 14px 20px rgba(120, 53, 15, 0.28));"
-                   :class="{ 'anim-shake': isSpinning }" />
-
-              <!-- 滾出膠囊動畫 -->
-              <div v-if="rollingBall.show" class="absolute -bottom-2 right-1 anim-balldrop z-30">
-                <div class="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center shadow-lg transform -rotate-12"
-                     :style="{ background: rollingBall.color }">
-                  <div class="w-2.5 h-2.5 bg-white/85 rounded-full -mt-2 -ml-2"></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="relative z-10 mt-3 px-3.5 py-1 rounded-full bg-zinc-900/90 text-amber-300 text-[11px] font-bold tracking-wide shadow">
-              {{ activePool.ticketName }}
-            </div>
-          </div>
-
-          <!-- 抽獎控制面板 -->
-          <div class="studio-well p-3.5 flex flex-col gap-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="grid grid-cols-4 gap-1.5 flex-1">
-                <button v-for="cnt in [1, 10, 50, 100]" :key="cnt" type="button"
-                        @click="customPullCount = cnt"
-                        class="py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer"
-                        :class="customPullCount === cnt ? 'bg-zinc-900 text-white border-zinc-900 shadow-sm' : 'bg-white text-zinc-700 border-zinc-200 hover:border-orange-300'">
-                  {{ cnt === 10 ? '10 連' : cnt + ' 抽' }}
-                </button>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-2 flex-1">
-                <span class="text-xs font-bold text-zinc-500 shrink-0">自訂</span>
-                <input type="number" min="1" max="1000" v-model.number="customPullCount"
-                       class="studio-input w-full py-1.5 px-2.5 text-center text-sm font-black text-zinc-900"
-                       placeholder="次數">
-                <span class="text-xs font-bold text-zinc-500 shrink-0">次</span>
-              </div>
-
-              <label class="flex items-center gap-1.5 cursor-pointer text-xs font-bold text-zinc-600 select-none shrink-0">
-                <input type="checkbox" v-model="skipAnimation" class="rounded accent-orange-600 w-3.5 h-3.5">
-                <span>跳過動畫</span>
-              </label>
-            </div>
-
-            <button class="btn-primary w-full py-3.5 text-sm sm:text-base"
-                    :disabled="isSpinning || !customPullCount || customPullCount < 1"
-                    @click="doPull(customPullCount)">
-              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              <span>開始轉蛋 · 共 {{ customPullCount || 0 }} 次</span>
-            </button>
-
-            <div class="flex items-center justify-between text-xs text-zinc-500 pt-1">
-              <span>累積 <strong class="text-zinc-900 font-mono">{{ totalPulls }}</strong> 抽</span>
-              <span v-if="luckyPullsCount > 0" class="text-amber-600 font-extrabold">★ 歐皇 {{ luckyPullsCount }} 次</span>
-              <span v-else class="text-zinc-400">尚未觸發歐皇 (≤0.09%)</span>
-            </div>
-          </div>
-
+      <div v-if="forgeEquipSource === 'presets'" class="grid grid-cols-1 md:grid-cols-12 gap-2">
+        <div class="md:col-span-4 relative">
+          <input type="text" v-model="forgeSearchText" placeholder="🔍 搜尋裝備 (炎魔, 楓葉, 工地...)" class="dark-input w-full text-xs py-2 px-3 pr-7" />
+          <button v-if="forgeSearchText" @click="forgeSearchText = ''" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">✕</button>
+        </div>
+        <div class="md:col-span-8 flex items-center gap-2">
+          <select v-model="forgeCategory" class="dark-select text-xs font-bold py-2 px-2.5 w-28 shrink-0">
+            <option v-for="cat in forgeCategories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
+          </select>
+          <select v-model="selectedEquipPresetId" @change="onSelectEquipPreset" class="dark-select text-xs font-bold py-2 px-3 flex-1 min-w-0">
+            <option v-for="eq in filteredPresets.slice(0, 300)" :key="eq.id" :value="eq.id">[{{ eq.categoryName }}] {{ eq.name }} (Lv.{{ eq.reqLevel }}, {{ eq.slots }}次)</option>
+          </select>
         </div>
       </div>
 
-      <!-- 右欄：整合式卡片（背包 / 統計 / 機率表）(7 Cols) -->
-      <div class="lg:col-span-7 flex flex-col" :class="{ 'hidden lg:flex': mobileViewMode === 'gacha' }">
-        <div class="studio-card p-4 sm:p-5 flex flex-col gap-4 min-h-[540px]">
-
-          <!-- 頂部分頁列 -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-zinc-200/80">
-            <div class="card-tabs">
-              <button class="card-tab" :class="{ active: activeTab === 'inventory' }" @click="activeTab = 'inventory'">
-                <span>背包</span>
-                <span class="px-1.5 py-0.2 rounded-md text-[10px] font-mono" :class="activeTab === 'inventory' ? 'bg-orange-100 text-orange-700' : 'bg-zinc-200/80 text-zinc-600'">{{ inventoryTotalCount }}</span>
-              </button>
-              <button class="card-tab" :class="{ active: activeTab === 'stats' }" @click="activeTab = 'stats'">獲得統計</button>
-              <button class="card-tab" :class="{ active: activeTab === 'pool' }" @click="activeTab = 'pool'">官方機率表</button>
-            </div>
-
-            <div class="text-[11px] text-zinc-400 truncate max-w-[240px] hidden sm:block">
-              {{ activeTab === 'inventory' ? '所有機台累積收納' : activeTab === 'stats' ? '各道具獲得總計' : activePool.name }}
-            </div>
-          </div>
-
-          <!-- ========== TAB 1: 道具背包 ========== -->
-          <div v-if="activeTab === 'inventory'" class="flex flex-col gap-3 flex-1">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2 flex-1 min-w-[200px]">
-                <select v-model="inventoryFilter" class="studio-select text-xs font-bold py-1.5 px-2.5 flex-1 sm:flex-initial">
-                  <option value="all">全部道具</option>
-                  <option value="lucky">★ 僅顯示歐皇大獎 (≤0.09%)</option>
-                </select>
-                <select v-model="inventorySort" class="studio-select text-xs font-bold py-1.5 px-2.5 flex-1 sm:flex-initial">
-                  <option value="count">依數量排序</option>
-                  <option value="rate">依稀有度排序</option>
-                  <option value="name">依名稱排序</option>
-                </select>
-              </div>
-              <button class="btn-danger-soft text-xs py-1.5 px-3" @click="clearInventory">清空背包</button>
-            </div>
-
-            <div class="studio-well p-3 flex-1 min-h-[300px]">
-              <div v-if="filteredInventory.length === 0" class="flex flex-col items-center justify-center h-64 text-zinc-400">
-                <div class="w-12 h-12 rounded-2xl bg-white border border-zinc-200 flex items-center justify-center mb-3 shadow-sm">
-                  <svg viewBox="0 0 24 24" class="w-6 h-6 text-zinc-400" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-                </div>
-                <p class="text-sm font-bold text-zinc-600">背包目前是空的</p>
-                <p class="text-xs text-zinc-400 mt-1">點擊左側「開始轉蛋」收集道具</p>
-              </div>
-
-              <div v-else class="grid grid-cols-[repeat(auto-fill,minmax(50px,1fr))] gap-2 max-h-[360px] overflow-y-auto pr-1 justify-items-center">
-                <div v-for="item in filteredInventory" :key="item.name"
-                     class="maple-slot"
-                     :class="{ 'is-lucky': item.isLucky, 'is-selected': selectedSlotItem && selectedSlotItem.name === item.name }"
-                     @mouseenter="hoverItem = item"
-                     @mouseleave="hoverItem = null"
-                     @click="onSlotClick(item)">
-                  <span v-if="item.isLucky" class="lucky-badge" title="歐皇大獎 ≤ 0.09%">👑</span>
-                  <img :src="item.icon" :alt="item.name" class="w-8 h-8 object-contain select-none pointer-events-none" loading="lazy" />
-                  <span class="slot-count">{{ item.count }}</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 現代深色道具檢視條 -->
-            <div v-if="activeInspectItem" class="studio-card-dark px-4 py-3 flex items-center justify-between gap-3 animate-scale-in">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-white/10 border border-amber-400/35 flex items-center justify-center shrink-0 p-1">
-                  <img :src="activeInspectItem.icon" :alt="activeInspectItem.name" class="w-8 h-8 object-contain" />
-                </div>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2">
-                    <span class="font-bold text-white text-sm truncate">{{ activeInspectItem.name }}</span>
-                    <span v-if="activeInspectItem.isLucky" class="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[10px] font-black shrink-0">歐皇</span>
-                  </div>
-                  <div class="text-zinc-400 text-[11px] mt-0.5">官方機率 <strong class="text-emerald-400 font-mono">{{ (activeInspectItem.weight * 100).toFixed(6) }}%</strong></div>
-                </div>
-              </div>
-              <div class="flex items-center gap-3 shrink-0">
-                <div class="text-right">
-                  <div class="text-[10px] text-zinc-400">持有</div>
-                  <div class="text-amber-300 font-black font-mono text-sm">× {{ activeInspectItem.count }}</div>
-                </div>
-                <button v-if="selectedSlotItem" @click="selectedSlotItem = null" class="text-zinc-400 hover:text-white text-xs px-2 py-1 rounded-lg bg-white/10">✕</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- ========== TAB 2: 獲得統計 ========== -->
-          <div v-if="activeTab === 'stats'" class="flex flex-col gap-3 flex-1">
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div class="studio-well p-3">
-                <div class="text-[11px] text-zinc-500 font-bold">總抽取次數</div>
-                <div class="text-xl font-black text-zinc-900 font-mono mt-0.5">{{ totalPulls }}</div>
-              </div>
-              <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
-                <div class="text-[11px] text-amber-700 font-bold">★ 歐皇降臨</div>
-                <div class="text-xl font-black text-amber-600 font-mono mt-0.5">{{ luckyPullsCount }}</div>
-              </div>
-              <div class="studio-well p-3">
-                <div class="text-[11px] text-zinc-500 font-bold">收集種類</div>
-                <div class="text-xl font-black text-emerald-600 font-mono mt-0.5">{{ statsAggregatedList.length }}</div>
-              </div>
-              <div class="studio-well p-3">
-                <div class="text-[11px] text-zinc-500 font-bold">歐皇機率</div>
-                <div class="text-xl font-black text-violet-600 font-mono mt-0.5">{{ totalPulls > 0 ? ((luckyPullsCount / totalPulls) * 100).toFixed(2) : '0.00' }}%</div>
-              </div>
-            </div>
-
-            <!-- 歐皇榮譽牆 -->
-            <div class="p-3 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-extrabold text-amber-900">👑 歐皇戰報 (機率 ≤ 0.09%)</span>
-                <span class="text-[11px] font-bold text-amber-700">{{ luckyList.length }} 項</span>
-              </div>
-              <div v-if="luckyList.length === 0" class="text-center py-2 text-xs text-amber-800/60">尚未抽到歐皇大獎，繼續試試手氣！</div>
-              <div v-else class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
-                <div v-for="lk in luckyList" :key="lk.name" class="flex items-center gap-1.5 px-2.5 py-1 bg-white border border-amber-300 rounded-xl text-xs shadow-sm">
-                  <img :src="lk.icon" :alt="lk.name" class="w-4 h-4 object-contain" />
-                  <span class="font-bold text-zinc-800 truncate max-w-[130px]">{{ lk.name }}</span>
-                  <span class="text-[10px] font-black font-mono text-orange-600">×{{ lk.count }}</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 明細表 -->
-            <div class="studio-well p-3 flex-1 flex flex-col">
-              <div class="flex items-center justify-between gap-2 mb-2.5">
-                <span class="text-xs font-extrabold text-zinc-800">獲得明細加總</span>
-                <div class="flex items-center gap-1.5">
-                  <button class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all" :class="statsSort === 'count' ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200'" @click="statsSort = 'count'">數量</button>
-                  <button class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all" :class="statsSort === 'rate' ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200'" @click="statsSort = 'rate'">稀有度</button>
-                  <button class="btn-danger-soft text-[11px] py-1 px-2.5" @click="resetStats">重置</button>
-                </div>
-              </div>
-
-              <div v-if="statsAggregatedList.length === 0" class="text-center py-10 text-xs text-zinc-400">尚無抽卡紀錄</div>
-              <div v-else class="max-h-60 overflow-y-auto pr-1">
-                <table class="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr class="text-[11px] text-zinc-400 border-b border-zinc-200">
-                      <th class="py-1.5 px-2 font-bold">道具</th>
-                      <th class="py-1.5 px-2 text-center w-16 font-bold">數量</th>
-                      <th class="py-1.5 px-2 text-right w-20 hidden sm:table-cell font-bold">實測佔比</th>
-                      <th class="py-1.5 px-2 text-right w-24 font-bold">官方機率</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="item in statsAggregatedList" :key="item.name" class="border-b border-zinc-200/60 hover:bg-white/80" :class="{ 'bg-amber-50/70': item.isLucky }">
-                      <td class="py-2 px-2 flex items-center gap-2 min-w-0">
-                        <img :src="item.icon" :alt="item.name" class="w-5 h-5 object-contain shrink-0" />
-                        <span class="truncate" :class="item.isLucky ? 'font-bold text-amber-900' : 'text-zinc-800'">{{ item.name }}</span>
-                        <span v-if="item.isLucky" class="px-1.5 py-0.2 rounded bg-amber-400 text-zinc-950 text-[9px] font-black shrink-0">歐皇</span>
-                      </td>
-                      <td class="py-2 px-2 text-center font-black font-mono text-zinc-900">×{{ item.count }}</td>
-                      <td class="py-2 px-2 text-right font-mono text-zinc-500 hidden sm:table-cell">{{ ((item.count / totalPulls) * 100).toFixed(1) }}%</td>
-                      <td class="py-2 px-2 text-right font-mono text-zinc-400 text-[11px]">{{ (item.weight * 100).toFixed(4) }}%</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- ========== TAB 3: 官方機率表 ========== -->
-          <div v-if="activeTab === 'pool'" class="flex flex-col gap-2.5 flex-1">
-            <p class="text-xs text-zinc-500">{{ activePool.description }} · 機率 ≤ 0.09% 歸為歐皇大獎</p>
-            <div class="studio-well p-2.5 flex-1 max-h-[420px] overflow-y-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="text-[11px] text-zinc-400 border-b border-zinc-200">
-                    <th class="py-1.5 px-2 w-16 font-bold">等級</th>
-                    <th class="py-1.5 px-2 font-bold">道具名稱</th>
-                    <th class="py-1.5 px-2 text-right w-28 font-bold">官方機率</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="item in activePool.items" :key="item.name" class="border-b border-zinc-200/60 hover:bg-white/80" :class="{ 'bg-amber-50/70': item.isLucky }">
-                    <td class="py-1.5 px-2">
-                      <span v-if="item.isLucky" class="px-1.5 py-0.5 rounded-md bg-amber-400 text-zinc-950 text-[9px] font-black">歐皇</span>
-                      <span v-else class="px-1.5 py-0.5 rounded-md bg-zinc-200 text-zinc-600 text-[9px] font-bold">一般</span>
-                    </td>
-                    <td class="py-1.5 px-2 flex items-center gap-2 min-w-0">
-                      <img :src="item.icon" :alt="item.name" class="w-5 h-5 object-contain shrink-0" />
-                      <span class="truncate" :class="item.isLucky ? 'font-bold text-amber-900' : 'text-zinc-800'">{{ item.name }}</span>
-                    </td>
-                    <td class="py-1.5 px-2 text-right font-mono text-[11px] text-zinc-600">{{ (item.weight * 100).toFixed(6) }}%</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-        </div>
+      <div v-else>
+        <div v-if="equipInventoryList.length === 0" class="text-xs text-slate-400 py-1">背包尚無可鍛造裝備，請先切換「經典圖鑑」或至轉蛋機抽卡。</div>
+        <select v-else v-model="selectedInventoryEquipIndex" @change="onSelectInventoryEquip" class="dark-select w-full text-xs font-bold py-2 px-3">
+          <option v-for="(item, idx) in equipInventoryList" :key="idx" :value="idx">{{ item.name }} (×{{ item.count }})</option>
+        </select>
       </div>
-
     </div>
-  </section>
 
-  <!-- ================= 場景 3: 神匠之垂鍛造所 (Forge Atelier) ================= -->
-  <section v-if="currentView === 'forge'" class="animate-scale-in font-tc flex flex-col gap-5">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- 鍛造核心雙欄：左為神裝評級屬性卡，右為奧術衝卷主台 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-      <!-- 左欄：裝備挑選 + 黑曜石 RPG 裝備屬性卡 (5 Cols) -->
-      <div class="lg:col-span-5 flex flex-col gap-4">
+      <!-- 左欄：楓之谷神裝評級屬性卡 (5 Cols) -->
+      <div class="lg:col-span-5 glass-panel p-5 flex flex-col gap-4" :class="{ '!border-rose-500/70': currentForgeItem?.isDestroyed }">
+        <div v-if="currentForgeItem?.isDestroyed" class="bg-rose-600/90 text-white font-black text-center py-1.5 rounded-xl text-xs animate-pulse">
+          💥 受到詛咒的魔力影響，裝備已被破壞
+        </div>
 
-        <!-- 裝備挑選器 -->
-        <div class="studio-card p-4 flex flex-col gap-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-black text-zinc-900">選擇目標裝備</span>
-            <div class="card-tabs !p-0.5">
-              <button @click="forgeEquipSource = 'presets'" class="card-tab !py-1 !px-2.5 !text-[11px]" :class="{ active: forgeEquipSource === 'presets' }">經典圖鑑</button>
-              <button @click="forgeEquipSource = 'inventory'" class="card-tab !py-1 !px-2.5 !text-[11px]" :class="{ active: forgeEquipSource === 'inventory' }">背包 ({{ equipInventoryList.length }})</button>
-            </div>
+        <div v-if="currentForgeItem" class="flex items-center gap-3.5 pb-3 border-b border-white/10">
+          <div class="w-16 h-16 rounded-2xl bg-slate-950/80 border-2 flex items-center justify-center shrink-0 p-1.5 transition-all"
+               :class="[equipTierInfo.slotClass, { 'anim-item-shatter': forgeEffect === 'broken' }]">
+            <img v-if="currentForgeItem.image" :src="currentForgeItem.image" :alt="currentForgeItem.name" class="w-11 h-11 object-contain" @error="currentForgeItem.image = null" />
+            <span v-else class="text-3xl">{{ currentForgeItem.icon }}</span>
           </div>
-
-          <div v-if="forgeEquipSource === 'presets'" class="flex flex-col gap-2">
-            <div class="relative">
-              <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="text" v-model="forgeSearchText" placeholder="搜尋裝備 (例: 炎魔, 楓葉, 工地, 齒輪)..."
-                     class="studio-input w-full text-xs py-2 pl-8 pr-7" />
-              <button v-if="forgeSearchText" @click="forgeSearchText = ''" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 text-xs font-bold">✕</button>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-black" :class="equipTierInfo.badgeClass">{{ equipTierInfo.label }}</span>
+              <span class="text-[11px] text-slate-400">Lv.{{ currentForgeItem.reqLevel }} · {{ currentForgeItem.reqJob }}</span>
             </div>
-
-            <div class="flex items-center gap-1 overflow-x-auto pb-1">
-              <button v-for="cat in forgeCategories" :key="cat.id" @click="forgeCategory = cat.id"
-                      class="px-2.5 py-1 text-[11px] rounded-lg font-bold border transition-all shrink-0 cursor-pointer"
-                      :class="forgeCategory === cat.id ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200 hover:border-orange-300'">
-                {{ cat.name }}
-              </button>
-            </div>
-
-            <select v-model="selectedEquipPresetId" @change="onSelectEquipPreset" class="studio-select w-full text-xs font-bold py-2 px-2.5 cursor-pointer">
-              <option v-for="eq in filteredPresets.slice(0, 300)" :key="eq.id" :value="eq.id">
-                [{{ eq.categoryName }}] {{ eq.name }} (Lv.{{ eq.reqLevel }}, {{ eq.slots }}次)
-              </option>
-            </select>
-          </div>
-
-          <div v-else>
-            <div v-if="equipInventoryList.length === 0" class="text-center py-4 text-xs text-zinc-400">背包尚無可鍛造裝備，請先至轉蛋機抽取或切換圖鑑。</div>
-            <select v-else v-model="selectedInventoryEquipIndex" @change="onSelectInventoryEquip" class="studio-select w-full text-xs font-bold py-2 px-2.5">
-              <option v-for="(item, idx) in equipInventoryList" :key="idx" :value="idx">{{ item.name }} (×{{ item.count }})</option>
-            </select>
+            <h3 class="text-lg font-black text-white truncate mt-1" :class="{ 'line-through text-rose-400': currentForgeItem.isDestroyed }">
+              {{ currentForgeItem.name }}
+            </h3>
           </div>
         </div>
 
-        <!-- 黑曜石正統 RPG 裝備屬性卡 -->
-        <div v-if="currentForgeItem" class="studio-card-dark p-4 sm:p-5 flex flex-col gap-3.5" :class="{ '!border-rose-500/70': currentForgeItem.isDestroyed }">
-          <div v-if="currentForgeItem.isDestroyed" class="bg-rose-600/90 text-white font-black text-center py-1.5 rounded-xl text-xs animate-pulse">
-            💥 受到詛咒的魔力影響，裝備已被破壞
+        <!-- 卷數進度點 -->
+        <div v-if="currentForgeItem" class="glass-well p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-400 font-bold">可升級次數</span>
+            <span class="font-mono font-black text-amber-300 text-sm">{{ currentForgeItem.remainingSlots }} / {{ currentForgeItem.maxSlots }}</span>
           </div>
-
-          <div class="flex items-center gap-3.5 pb-3 border-b border-white/10">
-            <div class="w-14 h-14 rounded-2xl bg-white/10 border border-amber-400/40 flex items-center justify-center shrink-0 p-1.5"
-                 :class="{ 'anim-item-shatter': forgeEffect === 'broken' }">
-              <img v-if="currentForgeItem.image" :src="currentForgeItem.image" :alt="currentForgeItem.name"
-                   class="w-10 h-10 object-contain" @error="currentForgeItem.image = null" />
-              <span v-else class="text-2xl">{{ currentForgeItem.icon }}</span>
-            </div>
-            <div class="min-w-0 flex-1">
-              <h3 class="text-base font-black text-white truncate" :class="{ 'line-through text-rose-400': currentForgeItem.isDestroyed }">
-                {{ currentForgeItem.name }}
-              </h3>
-              <div class="flex items-center gap-1.5 mt-1 text-[11px] text-zinc-400 flex-wrap">
-                <span class="px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 font-bold">{{ currentForgeItem.categoryName }}</span>
-                <span>Lv.{{ currentForgeItem.reqLevel }}</span>
-                <span>· {{ currentForgeItem.reqJob }}</span>
-              </div>
+          <div class="flex items-center gap-1">
+            <div v-for="i in currentForgeItem.maxSlots" :key="i"
+                 class="flex-1 h-2 rounded-full transition-all"
+                 :class="i <= currentForgeItem.successCount ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.75)]' : (i <= currentForgeItem.successCount + currentForgeItem.failCount ? 'bg-slate-600' : 'bg-white/12')">
             </div>
           </div>
-
-          <!-- 升級次數槽 -->
-          <div class="p-3 rounded-2xl bg-white/5 border border-white/10 flex flex-col gap-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-zinc-400 font-bold">可使用卷軸次數</span>
-              <span class="font-mono font-black text-amber-300 text-sm">{{ currentForgeItem.remainingSlots }} / {{ currentForgeItem.maxSlots }}</span>
-            </div>
-            <div class="flex items-center gap-1">
-              <div v-for="i in currentForgeItem.maxSlots" :key="i"
-                   class="flex-1 h-2 rounded-full transition-all"
-                   :class="i <= currentForgeItem.successCount ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]' : (i <= currentForgeItem.successCount + currentForgeItem.failCount ? 'bg-zinc-600' : 'bg-white/15')">
-              </div>
-            </div>
-            <div class="flex items-center justify-between text-[11px] font-bold">
-              <span class="text-emerald-400">成功 {{ currentForgeItem.successCount }}</span>
-              <span class="text-rose-400">失敗 {{ currentForgeItem.failCount }}</span>
-              <span class="text-sky-300">剩餘 {{ currentForgeItem.remainingSlots }}</span>
-            </div>
+          <div class="flex items-center justify-between text-[11px] font-bold">
+            <span class="text-emerald-400">成功 {{ currentForgeItem.successCount }}</span>
+            <span class="text-rose-400">失敗 {{ currentForgeItem.failCount }}</span>
+            <span class="text-sky-300">剩餘 {{ currentForgeItem.remainingSlots }}</span>
           </div>
+        </div>
 
-          <!-- 能力值清單 -->
-          <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs px-1">
-            <div v-for="(val, statKey) in currentForgeItem.currentStats" :key="statKey"
-                 class="flex items-center justify-between py-1 border-b border-white/5">
-              <span class="text-zinc-400">{{ getStatName(statKey) }}</span>
-              <span class="font-mono font-bold text-white flex items-center gap-1">
-                <span>{{ val }}</span>
-                <span v-if="currentForgeItem.bonusStats[statKey]" class="text-[11px] font-black" :class="currentForgeItem.bonusStats[statKey] > 0 ? 'text-emerald-400' : 'text-rose-400'">
-                  ({{ currentForgeItem.bonusStats[statKey] > 0 ? '+' + currentForgeItem.bonusStats[statKey] : currentForgeItem.bonusStats[statKey] }})
-                </span>
+        <!-- 能力值清單 -->
+        <div v-if="currentForgeItem" class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs px-1">
+          <div v-for="(val, statKey) in currentForgeItem.currentStats" :key="statKey"
+               class="flex items-center justify-between py-1 border-b border-white/5">
+            <span class="text-slate-400">{{ getStatName(statKey) }}</span>
+            <span class="font-mono font-bold text-white flex items-center gap-1">
+              <span>{{ val }}</span>
+              <span v-if="currentForgeItem.bonusStats[statKey]" class="text-[11px] font-black" :class="currentForgeItem.bonusStats[statKey] > 0 ? 'text-emerald-400' : 'text-rose-400'">
+                ({{ currentForgeItem.bonusStats[statKey] > 0 ? '+' + currentForgeItem.bonusStats[statKey] : currentForgeItem.bonusStats[statKey] }})
               </span>
-            </div>
+            </span>
           </div>
+        </div>
 
-          <!-- 重置按鈕 -->
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button @click="resetCurrentForgeItem" class="py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition-all cursor-pointer">
-              一鍵洗白
-            </button>
-            <button @click="onSelectEquipPreset" class="py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-white border border-white/15 transition-all cursor-pointer">
-              重新鍛造一件
-            </button>
-          </div>
+        <!-- 操作按鈕 + 匯出 PNG 戰報 -->
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button @click="resetCurrentForgeItem" class="btn-glass py-2 text-xs text-rose-300 border-rose-500/30 hover:bg-rose-500/20">一鍵洗白</button>
+          <button @click="exportForgeCardPng" class="btn-glass py-2 text-xs text-amber-200 border-amber-400/35 hover:bg-amber-500/20">📸 匯出神裝圖</button>
         </div>
       </div>
 
-      <!-- 右欄：頂部奧術黑金鐵砧舞台 + 卷軸挑選 + 日誌 (7 Cols) -->
+      <!-- 右欄：奧術鐵砧主台 + 卷軸網格 + 鍛造日誌 (7 Cols) -->
       <div class="lg:col-span-7 flex flex-col gap-4">
 
-        <!-- 奧術黑金衝卷舞台 (特效對比最炸裂!) -->
-        <div class="studio-card-dark p-5 flex flex-col items-center relative overflow-hidden">
+        <!-- 奧術鐵砧主台 (保留全部原版楓葉特效與進度條!) -->
+        <div class="glass-panel p-5 flex flex-col items-center relative overflow-hidden">
 
-          <!-- 楓之谷經典強化進度條浮層 -->
+          <!-- 進度條浮層 -->
           <div v-if="isForging" class="maple-progress-overlay">
             <div class="maple-progress-panel">
               <div class="flex items-center justify-between text-xs text-amber-200 font-bold px-0.5">
-                <span class="flex items-center gap-1.5">
-                  <span class="animate-spin text-[11px]">⚙️</span>
-                  <span>正在使用卷軸...</span>
-                </span>
+                <span class="flex items-center gap-1.5"><span class="animate-spin text-[11px]">⚙️</span><span>正在使用卷軸...</span></span>
                 <span class="font-mono text-cyan-300 font-black">{{ Math.floor(forgeProgress) }}%</span>
               </div>
               <div class="maple-progress-track">
-                <div class="maple-progress-fill" :style="{ width: forgeProgress + '%' }">
-                  <div class="maple-progress-spark"></div>
-                </div>
+                <div class="maple-progress-fill" :style="{ width: forgeProgress + '%' }"><div class="maple-progress-spark"></div></div>
               </div>
             </div>
           </div>
 
-          <!-- 1. 金色楓葉成功特效 -->
+          <!-- 1. 金色楓葉成功 -->
           <div v-if="forgeEffect === 'success'" class="maple-stage-overlay bg-amber-400/15">
             <div class="anim-maple-shockwave"></div>
             <span class="anim-maple-star" style="--tx: -75px; --ty: -65px; --rot: 45deg;">✦</span>
@@ -672,15 +502,11 @@
             <span class="anim-maple-star" style="--tx: 60px; --ty: 75px; --rot: -120deg;">✨</span>
             <span class="anim-maple-star" style="--tx: 0px; --ty: -90px; --rot: 180deg;">✦</span>
             <span class="anim-maple-star" style="--tx: 0px; --ty: 85px; --rot: 0deg;">★</span>
-
             <div class="anim-maple-success-leaf flex items-center justify-center">
               <svg viewBox="2800 300 4000 4200" class="w-full h-full filter drop-shadow">
                 <defs>
                   <linearGradient id="goldGradMaple" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#FFF9C4" />
-                    <stop offset="25%" stop-color="#FDE047" />
-                    <stop offset="60%" stop-color="#F59E0B" />
-                    <stop offset="100%" stop-color="#D97706" />
+                    <stop offset="0%" stop-color="#FFF9C4" /><stop offset="25%" stop-color="#FDE047" /><stop offset="60%" stop-color="#F59E0B" /><stop offset="100%" stop-color="#D97706" />
                   </linearGradient>
                   <filter id="goldGlowEff" x="-20%" y="-20%" width="140%" height="140%">
                     <feDropShadow dx="0" dy="0" stdDeviation="70" flood-color="#FDE047" flood-opacity="0.9" />
@@ -689,27 +515,22 @@
                 </defs>
                 <path fill="url(#goldGradMaple)" stroke="#FFFDE7" stroke-width="80" filter="url(#goldGlowEff)"
                       d="M4890 4430l-45-863a95 95 0 0 1 111-98l859 151-116-320a65 65 0 0 1 20-73l941-762-212-99a65 65 0 0 1-34-79l186-572-542 115a65 65 0 0 1-73-38l-105-247-423 454a65 65 0 0 1-111-57l204-1052-327 189a65 65 0 0 1-91-27l-332-652-332 652a65 65 0 0 1-91 27l-327-189 204 1052a65 65 0 0 1-111 57l-423-454-105 247a65 65 0 0 1-73 38l-542-115 186 572a65 65 0 0 1-34 79l-212 99 941 762a65 65 0 0 1 20 73l-116 320 859-151a95 95 0 0 1 111 98l-45 863z" />
-                <path d="M4800 3700 L4800 1200 M4800 2700 L3800 1900 M4800 2700 L5800 1900 M4800 3200 L3400 2700 M4800 3200 L6200 2700"
-                      stroke="#FFFBEB" stroke-width="45" stroke-linecap="round" opacity="0.65" />
+                <path d="M4800 3700 L4800 1200 M4800 2700 L3800 1900 M4800 2700 L5800 1900 M4800 3200 L3400 2700 M4800 3200 L6200 2700" stroke="#FFFBEB" stroke-width="45" stroke-linecap="round" opacity="0.65" />
               </svg>
             </div>
             <div class="maple-banner-badge mt-1.5 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 border-2 border-yellow-100 text-yellow-950 font-black px-4 py-1 rounded-full text-xs shadow-xl flex items-center gap-1.5 tracking-wider">
-              <span class="text-sm">🍁</span>
-              <span>卷軸閃爍了一下，神秘的力量傳到了裝備身上。</span>
-              <span class="text-sm">✨</span>
+              <span class="text-sm">🍁</span><span>卷軸閃爍了一下，神秘的力量傳到了裝備身上。</span><span class="text-sm">✨</span>
             </div>
           </div>
 
-          <!-- 2. 黑色楓葉失敗特效 -->
+          <!-- 2. 黑色楓葉失敗 -->
           <div v-if="forgeEffect === 'failure'" class="maple-stage-overlay bg-gray-950/35">
             <div class="anim-maple-fail-stage anim-fail-leaf-wrap">
               <div class="anim-smoke-cloud" style="left: 35px; top: 35px;"></div>
               <svg viewBox="2800 300 4000 4200" class="w-full h-full filter drop-shadow-md">
                 <defs>
                   <linearGradient id="darkGradMaple" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#4B5563" />
-                    <stop offset="40%" stop-color="#1F2937" />
-                    <stop offset="100%" stop-color="#111827" />
+                    <stop offset="0%" stop-color="#4B5563" /><stop offset="40%" stop-color="#1F2937" /><stop offset="100%" stop-color="#111827" />
                   </linearGradient>
                   <clipPath id="leftCrackClip"><polygon points="2800,300 4800,300 4750,1200 4880,1800 4730,2500 4860,3200 4780,3900 4800,4500 2800,4500" /></clipPath>
                   <clipPath id="rightCrackClip"><polygon points="6800,300 4800,300 4750,1200 4880,1800 4730,2500 4860,3200 4780,3900 4800,4500 6800,4500" /></clipPath>
@@ -722,17 +543,15 @@
                   <path fill="url(#darkGradMaple)" stroke="#4B5563" stroke-width="70"
                         d="M4890 4430l-45-863a95 95 0 0 1 111-98l859 151-116-320a65 65 0 0 1 20-73l941-762-212-99a65 65 0 0 1-34-79l186-572-542 115a65 65 0 0 1-73-38l-105-247-423 454a65 65 0 0 1-111-57l204-1052-327 189a65 65 0 0 1-91-27l-332-652-332 652a65 65 0 0 1-91 27l-327-189 204 1052a65 65 0 0 1-111 57l-423-454-105 247a65 65 0 0 1-73 38l-542-115 186 572a65 65 0 0 1-34 79l-212 99 941 762a65 65 0 0 1 20 73l-116 320 859-151a95 95 0 0 1 111 98l-45 863z" />
                 </g>
-                <polyline points="4800,300 4750,1200 4880,1800 4730,2500 4860,3200 4780,3900 4800,4500"
-                          class="anim-crack-line" fill="none" stroke="#F87171" stroke-width="90" stroke-linecap="round" />
+                <polyline points="4800,300 4750,1200 4880,1800 4730,2500 4860,3200 4780,3900 4800,4500" class="anim-crack-line" fill="none" stroke="#F87171" stroke-width="90" stroke-linecap="round" />
               </svg>
             </div>
             <div class="maple-banner-badge mt-1.5 bg-gradient-to-r from-gray-700 via-gray-800 to-gray-700 border-2 border-gray-500 text-gray-200 font-bold px-4 py-1 rounded-full text-xs shadow-xl flex items-center gap-1.5 tracking-wider">
-              <span class="text-sm">💨</span>
-              <span>卷軸閃爍了一下，但沒有任何變化。</span>
+              <span class="text-sm">💨</span><span>卷軸閃爍了一下，但沒有任何變化。</span>
             </div>
           </div>
 
-          <!-- 3. 詛咒爆裝特效 -->
+          <!-- 3. 詛咒爆裝 -->
           <div v-if="forgeEffect === 'broken'" class="maple-stage-overlay bg-red-950/45 anim-curse-quake">
             <div class="relative w-28 h-28 flex items-center justify-center">
               <svg viewBox="2800 300 4000 4200" class="absolute w-20 h-20 anim-curse-piece-1"><path fill="#1F2937" stroke="#EF4444" stroke-width="90" d="M4890 4430l-45-863a95 95 0 0 1 111-98l859 151-116-320z"/></svg>
@@ -742,32 +561,31 @@
               <div class="text-3xl animate-ping text-red-500">💥</div>
             </div>
             <div class="maple-banner-badge mt-1.5 bg-gradient-to-r from-red-800 via-red-900 to-red-800 border-2 border-red-400 text-red-100 font-black px-4 py-1 rounded-full text-xs shadow-2xl flex items-center gap-1.5 tracking-wider">
-              <span class="text-sm">💥</span>
-              <span>卷軸閃爍了一下，受到詛咒的魔力影響，裝備被破壞了。</span>
+              <span class="text-sm">💥</span><span>卷軸閃爍了一下，受到詛咒的魔力影響，裝備被破壞了。</span>
             </div>
           </div>
 
-          <!-- 鍛造核心雙插槽 -->
+          <!-- 鍛造核心槽 -->
           <div class="w-full flex items-center justify-around py-2">
             <div class="flex flex-col items-center gap-1.5">
-              <span class="text-[11px] font-bold text-zinc-400">目標裝備</span>
-              <div class="forge-equip-slot p-1.5">
+              <span class="text-[11px] font-bold text-slate-400">目標裝備</span>
+              <div class="forge-equip-slot p-1.5" :class="equipTierInfo.slotClass">
                 <img v-if="currentForgeItem?.image" :src="currentForgeItem.image" :alt="currentForgeItem.name" class="w-11 h-11 object-contain" @error="currentForgeItem.image = null" />
                 <span v-else class="text-3xl">{{ currentForgeItem?.icon || '❓' }}</span>
               </div>
-              <span class="text-xs font-bold text-white max-w-[115px] truncate">{{ currentForgeItem?.name }}</span>
+              <span class="text-xs font-bold text-white max-w-[120px] truncate">{{ currentForgeItem?.name }}</span>
             </div>
 
             <div class="flex flex-col items-center gap-1 text-amber-400">
-              <svg viewBox="0 0 24 24" class="w-7 h-7" :class="{ 'animate-bounce': isForging }" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-              <span class="text-[10px] text-amber-300/80 font-bold tracking-wider">ENCHANT</span>
+              <svg viewBox="0 0 24 24" class="w-7 h-7" :class="{ 'animate-bounce': isForging }" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+              <span class="text-[10px] font-black tracking-widest text-amber-300/80">FORGE</span>
             </div>
 
             <div class="flex flex-col items-center gap-1.5">
-              <span class="text-[11px] font-bold text-zinc-400">使用卷軸</span>
+              <span class="text-[11px] font-bold text-slate-400">裝填卷軸</span>
               <div class="forge-equip-slot" :class="{ '!border-dashed !border-white/25 !bg-white/5 !shadow-none': !selectedScroll }">
                 <img v-if="selectedScroll" :src="selectedScroll.image" :alt="selectedScroll.name" class="w-11 h-11 object-contain" />
-                <span v-else class="text-zinc-500 text-xs font-bold">未選擇</span>
+                <span v-else class="text-slate-500 text-xs font-bold">未選擇</span>
               </div>
               <span class="text-xs font-bold text-amber-200 max-w-[130px] truncate">{{ selectedScroll?.name || '請點選下方卷軸' }}</span>
             </div>
@@ -778,7 +596,7 @@
               <span class="text-amber-300">{{ selectedScroll.name }}</span>
               <span class="text-emerald-400 font-mono">成功率 {{ selectedScroll.successRate }}%</span>
             </div>
-            <div class="text-[11px] text-zinc-300">
+            <div class="text-[11px] text-slate-300">
               <span v-if="selectedScroll.desc">{{ selectedScroll.desc }}</span>
               <span v-else>成功效果：<strong class="text-sky-300">{{ getScrollBonusDesc(selectedScroll) }}</strong></span>
               <span v-if="selectedScroll.curseRate > 0" class="text-rose-400 font-bold ml-1.5">(失敗 50% 爆裝)</span>
@@ -787,18 +605,17 @@
 
           <button @click="applyScroll"
                   :disabled="isForging || !currentForgeItem || !selectedScroll || currentForgeItem.isDestroyed"
-                  class="btn-primary w-full py-3.5 mt-4 text-sm sm:text-base">
-            <span>{{ isForging ? '正在使用卷軸...' : (currentForgeItem?.isDestroyed ? '裝備已破壞' : '使用卷軸強化') }}</span>
+                  class="btn-glow w-full py-3.5 mt-4 text-sm sm:text-base">
+            <span>{{ isForging ? '正在使用卷軸...' : (currentForgeItem?.isDestroyed ? '裝備已破壞' : '使用卷軸強化 [Space]') }}</span>
           </button>
         </div>
 
-        <!-- 適用卷軸挑選卡 -->
-        <div class="studio-card p-4 flex flex-col gap-3">
+        <!-- 適用卷軸清單 -->
+        <div class="glass-panel p-4 flex flex-col gap-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-zinc-900">適用卷軸 · {{ currentForgeItem?.categoryName }} ({{ applicableScrolls.length }})</span>
-            <span class="text-[11px] text-zinc-400">點選以裝填</span>
+            <span class="text-xs font-black text-white">適用卷軸 · {{ currentForgeItem?.categoryName }} ({{ applicableScrolls.length }})</span>
+            <span class="text-[11px] text-slate-400">點選裝填</span>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
             <div v-for="scroll in applicableScrolls" :key="scroll.id"
                  @click="selectScroll(scroll)"
@@ -807,35 +624,31 @@
               <div class="flex items-center gap-2.5 min-w-0">
                 <img :src="scroll.image" :alt="scroll.name" class="w-7 h-7 object-contain shrink-0" />
                 <div class="min-w-0">
-                  <div class="text-xs font-bold truncate" :class="scroll.curseRate > 0 ? 'text-purple-700' : (scroll.isSpecial ? 'text-blue-700' : 'text-zinc-900')">
-                    {{ scroll.name }}
-                  </div>
+                  <div class="text-xs font-bold truncate" :class="scroll.curseRate > 0 ? 'text-purple-300' : (scroll.isSpecial ? 'text-sky-300' : 'text-white')">{{ scroll.name }}</div>
                   <div class="text-[10px] flex items-center gap-1.5 mt-0.5 flex-wrap">
-                    <span class="font-bold text-orange-600">{{ scroll.successRate }}%</span>
-                    <span v-if="!scroll.isSpecial" class="text-zinc-500 font-medium truncate">{{ getScrollBonusDesc(scroll) }}</span>
-                    <span v-if="scroll.curseRate > 0" class="text-rose-600 font-bold">· 50% 爆</span>
+                    <span class="font-bold text-amber-300">{{ scroll.successRate }}%</span>
+                    <span v-if="!scroll.isSpecial" class="text-slate-400 truncate">{{ getScrollBonusDesc(scroll) }}</span>
+                    <span v-if="scroll.curseRate > 0" class="text-rose-400 font-bold">· 50% 爆</span>
                   </div>
                 </div>
               </div>
-              <span class="text-[11px] font-extrabold shrink-0" :class="selectedScroll?.id === scroll.id ? 'text-orange-600' : 'text-zinc-300'">
-                {{ selectedScroll?.id === scroll.id ? '●' : '○' }}
-              </span>
+              <span class="text-[11px] font-black shrink-0" :class="selectedScroll?.id === scroll.id ? 'text-amber-300' : 'text-white/20'">{{ selectedScroll?.id === scroll.id ? '●' : '○' }}</span>
             </div>
           </div>
         </div>
 
-        <!-- 鍛造歷程日誌 -->
-        <div class="studio-card p-4 flex flex-col gap-2">
+        <!-- 鍛造日誌 -->
+        <div class="glass-panel p-4 flex flex-col gap-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-zinc-900">衝卷鍛造日誌</span>
-            <button @click="forgeLogs = []" class="text-[11px] text-zinc-400 hover:text-rose-600 font-bold cursor-pointer">清空</button>
+            <span class="text-xs font-black text-white">衝卷鍛造日誌</span>
+            <button @click="forgeLogs = []" class="text-[11px] text-slate-400 hover:text-rose-400 font-bold cursor-pointer">清空</button>
           </div>
-          <div v-if="forgeLogs.length === 0" class="text-center py-4 text-xs text-zinc-400">尚無衝卷紀錄，點選上方卷軸開始強化</div>
+          <div v-if="forgeLogs.length === 0" class="text-center py-4 text-xs text-slate-500">尚無衝卷紀錄，點選卷軸並按 Space 開始強化</div>
           <div v-else class="max-h-36 overflow-y-auto flex flex-col gap-1.5 pr-1 font-mono text-[11px]">
             <div v-for="(log, idx) in forgeLogs" :key="idx"
                  class="px-2.5 py-1.5 rounded-xl flex items-start gap-2 border"
-                 :class="log.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : (log.type === 'broken' ? 'bg-rose-50 border-rose-300 text-rose-900 font-bold' : 'bg-zinc-50 border-zinc-200 text-zinc-600')">
-              <span class="text-zinc-400 shrink-0 text-[10px]">{{ log.time }}</span>
+                 :class="log.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' : (log.type === 'broken' ? 'bg-rose-500/15 border-rose-500/40 text-rose-200 font-bold' : 'bg-white/5 border-white/10 text-slate-300')">
+              <span class="text-slate-500 shrink-0 text-[10px]">{{ log.time }}</span>
               <span class="break-all">{{ log.text }}</span>
             </div>
           </div>
@@ -845,132 +658,338 @@
     </div>
   </section>
 
-  <!-- ================= 轉蛋開獎結果彈窗 ================= -->
-  <div v-if="showResultModal"
-       class="fixed inset-0 bg-zinc-950/75 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4 animate-fade-in"
-       @click.self="closeResultModal">
-    <div class="studio-card max-w-lg w-full animate-scale-in flex flex-col max-h-[88vh] font-tc">
-
-      <div class="px-5 py-4 border-b border-zinc-200/80 flex items-center justify-between gap-2 shrink-0">
-        <div class="min-w-0">
-          <div class="text-[10px] font-bold text-orange-600 uppercase tracking-wider">Gachapon Result</div>
-          <h3 class="text-base font-black text-zinc-900 truncate">{{ activePool.name }} · 獲得 {{ currentResults.length }} 件</h3>
+  <!-- ================= 右側滑出抽屜 (背包 / 統計 / 官方機率表) ================= -->
+  <div v-if="drawerOpen" class="drawer-backdrop font-tc" @click.self="drawerOpen = false">
+    <aside class="drawer-panel">
+      <!-- 抽屜標題與分頁 -->
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1 p-1 rounded-xl bg-white/5 border border-white/10">
+          <button @click="drawerTab = 'inventory'" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer" :class="drawerTab === 'inventory' ? 'bg-amber-400 text-slate-950 font-black' : 'text-slate-300 hover:text-white'">
+            背包 ({{ inventoryTotalCount }})
+          </button>
+          <button @click="drawerTab = 'stats'" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer" :class="drawerTab === 'stats' ? 'bg-amber-400 text-slate-950 font-black' : 'text-slate-300 hover:text-white'">
+            統計
+          </button>
+          <button @click="drawerTab = 'pool'" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer" :class="drawerTab === 'pool' ? 'bg-amber-400 text-slate-950 font-black' : 'text-slate-300 hover:text-white'">
+            官方機率
+          </button>
         </div>
-        <button @click="closeResultModal" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 flex items-center justify-center font-bold cursor-pointer">✕</button>
+        <button @click="drawerOpen = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold cursor-pointer">✕</button>
+      </div>
+
+      <!-- 抽屜內容區 -->
+      <div class="p-4 sm:p-5 flex-1 overflow-y-auto flex flex-col gap-3.5">
+
+        <!-- 抽屜 1: 背包 -->
+        <template v-if="drawerTab === 'inventory'">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-1">
+              <select v-model="inventoryFilter" class="dark-select text-xs font-bold py-1.5 px-2.5 flex-1">
+                <option value="all">全部道具</option>
+                <option value="lucky">★ 僅歐皇 (≤0.09%)</option>
+              </select>
+              <select v-model="inventorySort" class="dark-select text-xs font-bold py-1.5 px-2.5 flex-1">
+                <option value="count">依數量</option>
+                <option value="rate">依稀有度</option>
+                <option value="name">依名稱</option>
+              </select>
+            </div>
+            <button @click="clearInventory" class="btn-glass px-3 py-1.5 text-xs text-rose-300 border-rose-500/30 hover:bg-rose-500/20">清空</button>
+          </div>
+
+          <div class="glass-well p-3 flex-1 min-h-[260px]">
+            <div v-if="filteredInventory.length === 0" class="flex flex-col items-center justify-center h-60 text-slate-500">
+              <span class="text-3xl mb-2">🎒</span>
+              <p class="text-sm font-bold text-slate-300">背包目前是空的</p>
+              <p class="text-xs mt-1">前往轉蛋機試試手氣吧！</p>
+            </div>
+            <div v-else class="grid grid-cols-[repeat(auto-fill,minmax(52px,1fr))] gap-2 justify-items-center">
+              <div v-for="item in filteredInventory" :key="item.name"
+                   class="maple-slot"
+                   :class="{ 'is-lucky': item.isLucky, 'is-selected': selectedSlotItem && selectedSlotItem.name === item.name }"
+                   @mouseenter="hoverItem = item"
+                   @mouseleave="hoverItem = null"
+                   @click="onSlotClick(item)">
+                <span v-if="item.isLucky" class="lucky-badge">👑</span>
+                <img :src="item.icon" :alt="item.name" class="w-8 h-8 object-contain pointer-events-none" loading="lazy" />
+                <span class="slot-count">{{ item.count }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="activeInspectItem" class="p-3.5 rounded-2xl bg-white/5 border border-amber-400/35 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img :src="activeInspectItem.icon" :alt="activeInspectItem.name" class="w-9 h-9 object-contain shrink-0" />
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-white truncate">{{ activeInspectItem.name }}</div>
+                <div class="text-[11px] text-slate-400">官方機率 <strong class="text-emerald-400 font-mono">{{ (activeInspectItem.weight * 100).toFixed(6) }}%</strong></div>
+              </div>
+            </div>
+            <div class="text-amber-300 font-mono font-black text-sm shrink-0">× {{ activeInspectItem.count }}</div>
+          </div>
+        </template>
+
+        <!-- 抽屜 2: 統計 -->
+        <template v-if="drawerTab === 'stats'">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="glass-well p-3">
+              <div class="text-[11px] text-slate-400 font-bold">總抽取次數</div>
+              <div class="text-xl font-black text-white font-mono mt-0.5">{{ totalPulls }}</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-amber-500/12 border border-amber-400/35">
+              <div class="text-[11px] text-amber-300 font-bold">模擬台幣花費</div>
+              <div class="text-xl font-black text-yellow-300 font-mono mt-0.5">NT$ {{ (totalPulls * ticketPriceNtd).toLocaleString() }}</div>
+            </div>
+            <div class="glass-well p-3">
+              <div class="text-[11px] text-slate-400 font-bold">★ 歐皇降臨</div>
+              <div class="text-xl font-black text-amber-400 font-mono mt-0.5">{{ luckyPullsCount }} 次</div>
+            </div>
+            <div class="glass-well p-3">
+              <div class="text-[11px] text-slate-400 font-bold">歐皇觸發率</div>
+              <div class="text-xl font-black text-purple-300 font-mono mt-0.5">{{ totalPulls > 0 ? ((luckyPullsCount / totalPulls) * 100).toFixed(2) : '0.00' }}%</div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/30">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-amber-200">👑 歐皇戰報 (≤ 0.09%)</span>
+              <span class="text-[11px] text-amber-300/80">{{ luckyList.length }} 項</span>
+            </div>
+            <div v-if="luckyList.length === 0" class="text-center py-2 text-xs text-slate-400">尚未抽中歐皇大獎</div>
+            <div v-else class="flex flex-wrap gap-1.5">
+              <div v-for="lk in luckyList" :key="lk.name" class="flex items-center gap-1.5 px-2.5 py-1 bg-slate-900/80 border border-amber-400/40 rounded-xl text-xs">
+                <img :src="lk.icon" :alt="lk.name" class="w-4 h-4 object-contain" />
+                <span class="font-bold text-amber-100">{{ lk.name }}</span>
+                <span class="font-mono text-amber-400 font-black">×{{ lk.count }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-300">道具獲得清單</span>
+            <div class="flex items-center gap-1.5">
+              <button @click="statsSort = 'count'" class="px-2 py-1 rounded-lg text-[11px] font-bold" :class="statsSort === 'count' ? 'bg-amber-400 text-slate-950' : 'bg-white/5 text-slate-300'">數量</button>
+              <button @click="statsSort = 'rate'" class="px-2 py-1 rounded-lg text-[11px] font-bold" :class="statsSort === 'rate' ? 'bg-amber-400 text-slate-950' : 'bg-white/5 text-slate-300'">稀有度</button>
+              <button @click="resetStats" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-500/15 text-rose-300">重置</button>
+            </div>
+          </div>
+
+          <div class="glass-well p-2.5 flex-1 overflow-y-auto space-y-1 text-xs">
+            <div v-if="statsAggregatedList.length === 0" class="text-center py-8 text-slate-500">尚無統計資料</div>
+            <div v-for="item in statsAggregatedList" :key="item.name"
+                 class="flex items-center justify-between px-2.5 py-2 rounded-xl"
+                 :class="item.isLucky ? 'bg-amber-500/15 border border-amber-400/30' : 'bg-white/5'">
+              <div class="flex items-center gap-2 min-w-0">
+                <img :src="item.icon" :alt="item.name" class="w-5 h-5 object-contain shrink-0" />
+                <span class="truncate" :class="item.isLucky ? 'text-amber-200 font-bold' : 'text-slate-200'">{{ item.name }}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 font-mono">
+                <span class="font-black text-white">×{{ item.count }}</span>
+                <span class="text-[10px] text-slate-400 w-14 text-right">{{ (item.weight * 100).toFixed(3) }}%</span>
+              </div>
+            </div>
+          </div>
+        </template>
+
+        <!-- 抽屜 3: 官方機率表 -->
+        <template v-if="drawerTab === 'pool'">
+          <div class="text-xs text-slate-300 font-bold">{{ activePool.name }} (共 {{ activePool.items.length }} 項)</div>
+          <div class="glass-well p-2.5 flex-1 overflow-y-auto space-y-1 text-xs">
+            <div v-for="item in activePool.items" :key="item.name"
+                 class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-white/10 transition-all"
+                 :class="item.isLucky ? 'bg-amber-500/12 border border-amber-400/30' : 'bg-white/[0.03]'">
+              <div class="flex items-center gap-2 min-w-0">
+                <img :src="item.icon" :alt="item.name" class="w-5 h-5 object-contain shrink-0" />
+                <span class="truncate" :class="item.isLucky ? 'text-amber-200 font-bold' : 'text-slate-200'">{{ item.name }}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-mono text-[11px] text-slate-400">{{ (item.weight * 100).toFixed(5) }}%</span>
+                <button @click="drawerOpen = false; openChaseModal(item.name)" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-amber-400 hover:text-slate-950 text-[10px] font-bold text-amber-200 transition-all cursor-pointer" title="測試抽到這件需要幾抽">🎯</button>
+              </div>
+            </div>
+          </div>
+        </template>
+
+      </div>
+    </aside>
+  </div>
+
+  <!-- ================= 翻牌式轉蛋開獎彈窗 ================= -->
+  <div v-if="showResultModal"
+       class="fixed inset-0 bg-slate-950/82 backdrop-blur-md flex items-center justify-center z-50 p-3 sm:p-4 animate-fade-in"
+       @click.self="closeResultModal">
+    <div class="glass-panel max-w-2xl w-full animate-scale-in flex flex-col max-h-[88vh] font-tc">
+
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold text-amber-400 uppercase tracking-widest">Gachapon Reveal</div>
+          <h3 class="text-base font-black text-white truncate">{{ activePool.name }} · 獲得 {{ currentResults.length }} 件道具</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button @click="exportGachaCardPng" class="btn-glass px-3 py-1.5 text-xs text-amber-200 border-amber-400/35">📸 戰報圖</button>
+          <button @click="closeResultModal" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold cursor-pointer">✕</button>
+        </div>
       </div>
 
       <div class="p-4 sm:p-5 flex-1 min-h-0 flex flex-col gap-3 overflow-hidden">
-        <div v-if="hasLuckyPull" class="p-3 rounded-2xl bg-gradient-to-r from-amber-100 via-yellow-50 to-orange-100 border border-amber-300 text-center shrink-0">
-          <div class="text-sm font-black text-amber-900">🎉 歐皇降臨！恭喜獲得極稀有夢幻大獎</div>
-          <div class="text-[11px] text-amber-700 mt-0.5">突破 0.09% 極限機率！</div>
+        <div v-if="hasLuckyPull" class="p-3 rounded-2xl bg-gradient-to-r from-amber-500/25 via-yellow-400/25 to-orange-500/25 border border-amber-400/60 text-center shrink-0">
+          <div class="text-sm font-black text-yellow-200">🎉 歐皇降臨！突破 0.09% 極限機率！</div>
         </div>
 
         <div class="flex items-center justify-between shrink-0">
-          <span class="text-xs font-bold text-zinc-500">本次抽得明細</span>
-          <div class="card-tabs !p-0.5">
-            <button class="card-tab !py-1 !px-2.5 !text-[11px]" :class="{ active: resultViewMode === 'list' }" @click="resultViewMode = 'list'">逐筆明細</button>
-            <button class="card-tab !py-1 !px-2.5 !text-[11px]" :class="{ active: resultViewMode === 'summary' }" @click="resultViewMode = 'summary'">數量彙整</button>
+          <span class="text-xs text-slate-400">本次模擬花費 <strong class="text-amber-300 font-mono">NT$ {{ (currentResults.length * ticketPriceNtd).toLocaleString() }}</strong></span>
+          <div class="inline-flex p-0.5 rounded-xl bg-white/5 border border-white/10">
+            <button v-if="currentResults.length <= 20" @click="resultViewMode = 'cards'" class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer" :class="resultViewMode === 'cards' ? 'bg-amber-400 text-slate-950' : 'text-slate-300'">翻牌圖鑑</button>
+            <button @click="resultViewMode = 'summary'" class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer" :class="resultViewMode === 'summary' ? 'bg-amber-400 text-slate-950' : 'text-slate-300'">數量彙整</button>
+            <button @click="resultViewMode = 'list'" class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer" :class="resultViewMode === 'list' ? 'bg-amber-400 text-slate-950' : 'text-slate-300'">逐筆明細</button>
           </div>
         </div>
 
-        <div class="studio-well p-2.5 flex-1 min-h-0 overflow-y-auto space-y-1.5 text-xs">
-          <template v-if="resultViewMode === 'list'">
+        <div class="glass-well p-3 flex-1 min-h-0 overflow-y-auto">
+          <!-- 翻牌卡片模式 (≤20抽預設) -->
+          <div v-if="resultViewMode === 'cards' && currentResults.length <= 20" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
             <div v-for="(res, idx) in currentResults" :key="idx"
-                 class="flex items-center justify-between px-3 py-2 rounded-xl border"
-                 :class="res.isLucky ? 'bg-amber-50 border-amber-300 font-bold text-amber-950' : 'bg-white border-zinc-200/70 text-zinc-800'">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="text-zinc-400 font-mono text-[10px] w-6 shrink-0">#{{ idx + 1 }}</span>
-                <img :src="res.icon" :alt="res.name" class="w-5 h-5 object-contain shrink-0" />
-                <span class="truncate">{{ res.name }}</span>
-                <span v-if="res.isLucky" class="px-1.5 py-0.2 rounded bg-amber-400 text-zinc-950 text-[9px] font-black shrink-0">歐皇</span>
-              </div>
-              <span class="text-[11px] font-mono text-zinc-400 shrink-0 pl-2">{{ (res.weight * 100).toFixed(4) }}%</span>
+                 class="reveal-card" :class="{ 'is-lucky': res.isLucky }"
+                 :style="{ animationDelay: (idx * 35) + 'ms' }">
+              <span v-if="res.isLucky" class="px-1.5 py-0.5 rounded bg-yellow-300 text-slate-950 text-[9px] font-black">★ 歐皇</span>
+              <img :src="res.icon" :alt="res.name" class="w-10 h-10 object-contain my-1" />
+              <div class="text-[11px] font-bold leading-tight line-clamp-2" :class="res.isLucky ? 'text-yellow-200' : 'text-slate-100'">{{ res.name }}</div>
+              <div class="text-[9px] font-mono text-slate-400">{{ (res.weight * 100).toFixed(4) }}%</div>
             </div>
-          </template>
-          <template v-else>
+          </div>
+
+          <!-- 彙整模式 -->
+          <div v-else-if="resultViewMode === 'summary'" class="space-y-1.5 text-xs">
             <div v-for="item in currentResultsAggregated" :key="item.name"
                  class="flex items-center justify-between px-3 py-2 rounded-xl border"
-                 :class="item.isLucky ? 'bg-amber-50 border-amber-300 font-bold text-amber-950' : 'bg-white border-zinc-200/70 text-zinc-800'">
+                 :class="item.isLucky ? 'bg-amber-500/15 border-amber-400/45 text-amber-100 font-bold' : 'bg-white/5 border-white/10 text-slate-200'">
               <div class="flex items-center gap-2 min-w-0">
                 <img :src="item.icon" :alt="item.name" class="w-5 h-5 object-contain shrink-0" />
                 <span class="truncate">{{ item.name }}</span>
-                <span v-if="item.isLucky" class="px-1.5 py-0.2 rounded bg-amber-400 text-zinc-950 text-[9px] font-black shrink-0">歐皇</span>
+                <span v-if="item.isLucky" class="px-1.5 py-0.2 rounded bg-yellow-300 text-slate-950 text-[9px] font-black shrink-0">歐皇</span>
               </div>
-              <div class="flex items-center gap-2 shrink-0 pl-2">
-                <span class="font-black font-mono text-zinc-900">×{{ item.count }}</span>
-                <span class="text-[10px] font-mono text-zinc-400 w-14 text-right">{{ (item.weight * 100).toFixed(3) }}%</span>
-              </div>
+              <span class="font-black font-mono text-amber-300 shrink-0 pl-2">×{{ item.count }}</span>
             </div>
-          </template>
+          </div>
+
+          <!-- 逐筆明細模式 -->
+          <div v-else class="space-y-1.5 text-xs">
+            <div v-for="(res, idx) in currentResults" :key="idx"
+                 class="flex items-center justify-between px-3 py-2 rounded-xl border"
+                 :class="res.isLucky ? 'bg-amber-500/15 border-amber-400/45 text-amber-100 font-bold' : 'bg-white/5 border-white/10 text-slate-200'">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-slate-500 font-mono text-[10px] w-6 shrink-0">#{{ idx + 1 }}</span>
+                <img :src="res.icon" :alt="res.name" class="w-5 h-5 object-contain shrink-0" />
+                <span class="truncate">{{ res.name }}</span>
+              </div>
+              <span class="text-[10px] font-mono text-slate-400 shrink-0">{{ (res.weight * 100).toFixed(4) }}%</span>
+            </div>
+          </div>
         </div>
 
         <div class="grid grid-cols-3 gap-2 pt-1 shrink-0">
-          <button class="btn-ghost py-2.5 text-xs" @click="goToInventoryFromModal">查看背包</button>
-          <button class="btn-primary py-2.5 text-xs" :disabled="isSpinning" @click="closeResultModal(); doPull(currentResults.length)">再抽 {{ currentResults.length }} 次</button>
-          <button class="btn-ghost py-2.5 text-xs" @click="closeResultModal">收下關閉</button>
+          <button class="btn-glass py-2.5 text-xs" @click="closeResultModal(); openDrawer('inventory')">開啟背包</button>
+          <button class="btn-glow py-2.5 text-xs" :disabled="isSpinning" @click="closeResultModal(); doPull(currentResults.length)">再抽 {{ currentResults.length }} 次</button>
+          <button class="btn-glass py-2.5 text-xs" @click="closeResultModal">收下關閉</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 目標模擬：「抽到出貨為止」彈窗 ================= -->
+  <div v-if="chaseModalOpen"
+       class="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-50 p-3 sm:p-4 animate-fade-in"
+       @click.self="chaseModalOpen = false">
+    <div class="glass-panel max-w-md w-full p-5 animate-scale-in flex flex-col gap-4 font-tc">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-bold text-amber-400 uppercase tracking-widest">Target Simulator</div>
+          <h3 class="text-base font-black text-white">🎯 抽到出貨為止模擬器</h3>
+        </div>
+        <button @click="chaseModalOpen = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label class="text-xs font-bold text-slate-300">選擇想抽出的目標道具（{{ activePool.shortName }}）：</label>
+        <select v-model="chaseTargetName" class="dark-select w-full text-xs font-bold py-2.5 px-3">
+          <option v-for="item in activePool.items" :key="item.name" :value="item.name">
+            {{ item.isLucky ? '★ ' : '' }}{{ item.name }} ({{ (item.weight * 100).toFixed(5) }}%)
+          </option>
+        </select>
+      </div>
+
+      <button @click="runChaseSimulation" class="btn-glow w-full py-3 text-sm">開始高速模擬直到出貨！</button>
+
+      <div v-if="chaseResult" class="glass-well p-4 flex flex-col gap-2.5 animate-scale-in">
+        <div class="flex items-center gap-3">
+          <img :src="chaseResult.icon" :alt="chaseResult.name" class="w-10 h-10 object-contain shrink-0" />
+          <div class="min-w-0">
+            <div class="text-sm font-black text-yellow-300 truncate">{{ chaseResult.name }}</div>
+            <div class="text-[11px] text-slate-400">官方機率 {{ (chaseResult.weight * 100).toFixed(5) }}%</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <div class="p-2.5 rounded-xl bg-white/5 text-center">
+            <div class="text-[10px] text-slate-400">出貨總抽數</div>
+            <div class="text-lg font-black text-white font-mono">{{ chaseResult.hit ? chaseResult.pulls.toLocaleString() + ' 抽' : '> 500,000 抽' }}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-center">
+            <div class="text-[10px] text-amber-300">預估現實花費</div>
+            <div class="text-lg font-black text-yellow-300 font-mono">NT$ {{ (chaseResult.pulls * ticketPriceNtd).toLocaleString() }}</div>
+          </div>
+        </div>
+        <p class="text-[11px] text-center text-slate-300">
+          {{ chaseResult.pulls <= 50 ? '🔥 歐皇附體！這運氣建議直接去買樂透！' : (chaseResult.pulls <= 500 ? '✨ 手氣不錯，還在荷包承受範圍內！' : '💸 荷包君已陣亡... 還好是在模擬器裡抽的！') }}
+        </p>
       </div>
     </div>
   </div>
 
   <!-- ================= BGM 官方背景音樂庫彈窗 ================= -->
   <div v-if="isBgmModalOpen"
-       class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-zinc-950/75 backdrop-blur-sm animate-fade-in"
+       class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in"
        @click.self="isBgmModalOpen = false">
-    <div class="studio-card w-full max-w-2xl h-[84vh] max-h-[640px] flex flex-col animate-scale-in font-tc">
-
-      <div class="px-5 py-4 border-b border-zinc-200/80 flex items-center justify-between gap-2 shrink-0">
+    <div class="glass-panel w-full max-w-2xl h-[84vh] max-h-[640px] flex flex-col animate-scale-in font-tc">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
         <div>
-          <div class="text-[10px] font-bold text-orange-600 uppercase tracking-wider">MapleStory OST</div>
-          <h3 class="text-base font-black text-zinc-900">官方背景音樂庫 (共 1,366 首)</h3>
+          <div class="text-[10px] font-bold text-amber-400 uppercase tracking-widest">MapleStory OST</div>
+          <h3 class="text-base font-black text-white">官方背景音樂庫 (共 1,366 首)</h3>
         </div>
-        <button @click="isBgmModalOpen = false" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 flex items-center justify-center font-bold cursor-pointer">✕</button>
+        <button @click="isBgmModalOpen = false" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold cursor-pointer">✕</button>
       </div>
 
       <div class="p-4 flex flex-col flex-1 min-h-0 gap-3">
         <div class="flex items-center gap-2 shrink-0">
-          <div class="relative flex-1">
-            <svg viewBox="0 0 24 24" class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" v-model="bgmSearchQuery" placeholder="搜尋地名或曲名 (例：弓箭手村、時間神殿、Floral Life...)"
-                   class="studio-input w-full pl-9 pr-3 py-2 text-xs sm:text-sm">
-          </div>
-          <button @click="toggleLoopMode" class="btn-ghost py-2 px-3 text-xs shrink-0">
-            {{ bgmLoopMode === 'single' ? '單曲循環' : '隨機輪播' }}
-          </button>
-          <button @click="playRandomBgm" class="btn-primary py-2 px-3.5 text-xs shrink-0">隨機下一首</button>
+          <input type="text" v-model="bgmSearchQuery" placeholder="🔍 搜尋地名或曲名 (弓箭手村、時間神殿、Floral Life...)" class="dark-input flex-1 px-3 py-2 text-xs sm:text-sm">
+          <button @click="toggleLoopMode" class="btn-glass py-2 px-3 text-xs shrink-0">{{ bgmLoopMode === 'single' ? '🔂 單曲' : '🔀 輪播' }}</button>
+          <button @click="playRandomBgm" class="btn-glow py-2 px-3.5 text-xs shrink-0">隨機下一首</button>
         </div>
 
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 shrink-0">
           <button v-for="cat in bgmCategories" :key="cat.id" @click="bgmSelectedCategory = cat.id"
                   class="px-3 py-1 text-xs rounded-full border shrink-0 transition-all font-bold cursor-pointer"
-                  :class="bgmSelectedCategory === cat.id ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200 hover:border-orange-300'">
+                  :class="bgmSelectedCategory === cat.id ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'">
             {{ cat.name }} ({{ getCategoryCount(cat.id) }})
           </button>
         </div>
 
-        <div class="studio-well p-2 flex-1 overflow-y-auto min-h-0">
-          <div v-if="filteredBgmList.length === 0" class="text-center py-12 text-zinc-400 text-xs">查無相符曲目</div>
+        <div class="glass-well p-2 flex-1 overflow-y-auto min-h-0">
+          <div v-if="filteredBgmList.length === 0" class="text-center py-12 text-slate-500 text-xs">查無相符曲目</div>
           <div v-else class="space-y-1">
-            <div v-for="song in filteredBgmList" :key="song.id"
-                 @click="selectBgm(song)"
-                 class="bgm-track-item px-3 py-2 flex items-center justify-between gap-2 bg-white"
+            <div v-for="song in filteredBgmList" :key="song.id" @click="selectBgm(song)"
+                 class="bgm-track-item px-3 py-2 flex items-center justify-between gap-2 bg-white/[0.03]"
                  :class="{ 'is-active': currentBgm && currentBgm.id === song.id }">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-xs font-bold text-zinc-900 truncate">{{ song.zhName ? song.zhName + ' · ' : '' }}{{ song.title }}</span>
-                  <span v-if="song.classic" class="px-1.5 py-0.2 text-[9px] font-bold bg-amber-100 text-amber-800 rounded">經典</span>
+                  <span class="text-xs font-bold text-white truncate">{{ song.zhName ? song.zhName + ' · ' : '' }}{{ song.title }}</span>
+                  <span v-if="song.classic" class="px-1.5 py-0.2 text-[9px] font-bold bg-amber-400/20 text-amber-300 rounded">經典</span>
                 </div>
-                <div class="text-[10px] text-zinc-400 truncate mt-0.5">{{ song.desc || song.filename }}</div>
+                <div class="text-[10px] text-slate-400 truncate mt-0.5">{{ song.desc || song.filename }}</div>
               </div>
-              <span v-if="currentBgm && currentBgm.id === song.id && isPlayingBgm" class="px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded-full shrink-0">播放中</span>
-              <span v-else class="text-xs font-bold text-orange-600 shrink-0">播放</span>
+              <span v-if="currentBgm && currentBgm.id === song.id && isPlayingBgm" class="px-2 py-0.5 text-[10px] font-bold bg-emerald-500/20 text-emerald-300 rounded-full shrink-0">播放中</span>
+              <span v-else class="text-xs font-bold text-amber-300 shrink-0">播放</span>
             </div>
           </div>
-        </div>
-
-        <div class="flex items-center justify-between text-xs text-zinc-500 pt-1 shrink-0">
-          <span>共 <strong>{{ filteredBgmList.length }}</strong> 首曲目</span>
-          <button class="btn-ghost px-4 py-1.5 text-xs" @click="isBgmModalOpen = false">關閉</button>
         </div>
       </div>
     </div>
@@ -979,7 +998,7 @@
 </div>
 
 <script>
-const { createApp, ref, computed, onMounted } = Vue;
+const { createApp, ref, computed, onMounted, watch } = Vue;
 
 // Web Audio API 復古音效生成器
 let audioCtx = null;
@@ -1116,6 +1135,11 @@ createApp({
 
       currentResults.value = results;
       hasLuckyPull.value = pulledLucky;
+      resultViewMode.value = results.length <= 20 ? 'cards' : 'summary';
+      if (pulledLucky) {
+        const lk = results.find(r => r.isLucky);
+        if (lk) triggerBroadcast(`恭喜冒險家從【${activePool.value.name}】獲得極稀有「${lk.name}」！`);
+      }
 
       if (!skipAnimation.value) {
         playSpin();
@@ -1845,6 +1869,7 @@ createApp({
                 statDesc.push(`${getStatName(key)} +${val}`);
               }
               item.name = `${item.baseName} (+${item.successCount})`;
+              if (item.successCount >= 5) triggerBroadcast(`恭喜冒險家鍛造出傳說神裝「${item.name}」！`);
               forgeLogs.value.unshift({
                 time: timeStr,
                 type: 'success',
@@ -1897,6 +1922,226 @@ createApp({
     // 延遲綁定點擊事件
     if (typeof window !== 'undefined') {
       window.addEventListener('click', handleFirstUserInteraction, { once: true });
+    }
+
+
+    // =========================================================================
+    // v6 互動客戶端擴充：滑出抽屜、主題氛圍粒子、全服廣播、目標追蹤器、神裝評級、PNG 戰報卡、快捷鍵
+    // =========================================================================
+    const drawerOpen = ref(false);
+    const drawerTab = ref('inventory');
+    function openDrawer(tab) {
+      drawerTab.value = tab || 'inventory';
+      drawerOpen.value = true;
+    }
+
+    const ticketPriceNtd = ref(15);
+    const broadcastMsg = ref('');
+    let broadcastTimer = null;
+    function triggerBroadcast(msg) {
+      broadcastMsg.value = msg;
+      if (broadcastTimer) clearTimeout(broadcastTimer);
+      broadcastTimer = setTimeout(() => { broadcastMsg.value = ''; }, 7500);
+    }
+
+    // 目標追蹤器（「抽到出貨為止」模擬）
+    const chaseModalOpen = ref(false);
+    const chaseTargetName = ref('');
+    const chaseResult = ref(null);
+    function openChaseModal(preselectName) {
+      const items = activePool.value.items || [];
+      chaseTargetName.value = preselectName || (items[0] && items[0].name) || '';
+      chaseResult.value = null;
+      chaseModalOpen.value = true;
+    }
+    function runChaseSimulation() {
+      const pool = activePool.value.items || [];
+      const target = pool.find(i => i.name === chaseTargetName.value);
+      if (!target) return;
+      const totalW = pool.reduce((s, i) => s + i.weight, 0);
+      const prob = target.weight / totalW;
+      // 使用幾何分佈精確模擬（既 100% 符合真實獨立機率，又能在 1ms 內模擬到 50 萬抽不卡頓！）
+      const u = Math.max(1e-12, 1 - Math.random());
+      const pullsNeeded = Math.ceil(Math.log(u) / Math.log(1 - prob));
+      const capped = Math.min(pullsNeeded, 500000);
+      chaseResult.value = {
+        name: target.name,
+        icon: target.icon,
+        weight: target.weight,
+        pulls: capped,
+        hit: pullsNeeded <= 500000
+      };
+      if (pullsNeeded <= 50 && target.isLucky) {
+        triggerBroadcast(`目標模擬神蹟！僅花 ${pullsNeeded} 抽就抽中「${target.name}」！`);
+      }
+    }
+
+    // 動態主題偵測 (背景漸層 + Canvas 粒子同步切換)
+    const activeTheme = computed(() => {
+      if (currentView.value === 'forge') return 'forge';
+      if (currentView.value === 'market') return 'market';
+      const n = (activePool.value && activePool.value.name) || '';
+      if (n.includes('聖誕') || n.includes('冬')) return 'xmas';
+      if (n.includes('魔女') || n.includes('搗蛋') || n.includes('萬聖')) return 'witch';
+      if (n.includes('西格諾斯') || n.includes('寵物')) return 'cygnus';
+      return 'market';
+    });
+    watch(activeTheme, (val) => {
+      if (typeof document !== 'undefined') document.body.dataset.theme = val;
+    }, { immediate: true });
+
+    // 神裝評級光環
+    const equipTierInfo = computed(() => {
+      const it = currentForgeItem.value;
+      if (!it) return { label: '一般裝備', slotClass: '', badgeClass: 'bg-white/10 text-slate-300' };
+      if (it.isDestroyed) return { label: '已損毀', slotClass: '!border-rose-500', badgeClass: 'bg-rose-500/25 text-rose-300' };
+      const sc = it.successCount || 0;
+      if (sc >= 7) return { label: '神話極品 +' + sc, slotClass: 'tier-legend', badgeClass: 'bg-yellow-400 text-slate-950 font-black' };
+      if (sc >= 5) return { label: '傳說神裝 +' + sc, slotClass: 'tier-legend', badgeClass: 'bg-amber-400/25 text-amber-300 border border-amber-400/50' };
+      if (sc >= 3) return { label: '史詩強化 +' + sc, slotClass: 'tier-epic', badgeClass: 'bg-purple-500/25 text-purple-300 border border-purple-400/50' };
+      if (sc >= 1) return { label: '稀有強化 +' + sc, slotClass: 'tier-rare', badgeClass: 'bg-sky-500/25 text-sky-300 border border-sky-400/50' };
+      return { label: '未強化', slotClass: '', badgeClass: 'bg-white/10 text-slate-300' };
+    });
+
+    // 一鍵匯出 PNG 戰報卡 (純 Canvas 繪製，離線也 100% 可用)
+    function downloadCanvasPng(canvas, filename) {
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = filename;
+      a.click();
+    }
+    function exportForgeCardPng() {
+      const it = currentForgeItem.value;
+      if (!it) return;
+      const c = document.createElement('canvas');
+      c.width = 640; c.height = 420;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 640, 420);
+      g.addColorStop(0, '#0F172A'); g.addColorStop(1, '#1E1B4B');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 640, 420);
+      ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 4; ctx.strokeRect(14, 14, 612, 392);
+      ctx.fillStyle = '#FDE047'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('ARTALE FORGE MASTER · 神匠之垂戰報', 36, 52);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '900 28px sans-serif'; ctx.fillText(it.name, 36, 98);
+      ctx.fillStyle = '#94A3B8'; ctx.font = 'bold 14px sans-serif';
+      ctx.fillText(`評級：${equipTierInfo.value.label}   |   成功 ${it.successCount} 次 / 失敗 ${it.failCount} 次 / 剩餘 ${it.remainingSlots} 次`, 36, 130);
+      ctx.strokeStyle = 'rgba(255,255,255,0.15)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(36, 152); ctx.lineTo(604, 152); ctx.stroke();
+      const entries = Object.entries(it.currentStats || {});
+      entries.forEach(([k, v], idx) => {
+        const col = idx % 2, row = Math.floor(idx / 2);
+        const x = 36 + col * 290, y = 190 + row * 34;
+        const b = it.bonusStats[k] || 0;
+        ctx.fillStyle = '#CBD5E1'; ctx.font = 'bold 16px sans-serif'; ctx.fillText(getStatName(k), x, y);
+        ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 16px monospace'; ctx.fillText(String(v), x + 130, y);
+        if (b !== 0) {
+          ctx.fillStyle = b > 0 ? '#34D399' : '#FB7185';
+          ctx.fillText(`(${b > 0 ? '+' + b : b})`, x + 178, y);
+        }
+      });
+      ctx.fillStyle = '#64748B'; ctx.font = '12px sans-serif';
+      ctx.fillText('Generated by Artale Interactive Simulator · ' + new Date().toLocaleDateString('zh-TW'), 36, 386);
+      downloadCanvasPng(c, `artale_forge_${it.baseName}_+${it.successCount}.png`);
+    }
+    function exportGachaCardPng() {
+      const c = document.createElement('canvas');
+      c.width = 680; c.height = 420;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 680, 420);
+      g.addColorStop(0, '#18181B'); g.addColorStop(1, '#27170A');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 680, 420);
+      ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 4; ctx.strokeRect(14, 14, 652, 392);
+      ctx.fillStyle = '#FDE047'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('ARTALE GACHAPON · 轉蛋戰報卡', 36, 52);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '900 24px sans-serif'; ctx.fillText(activePool.value.name + ` (${currentResults.value.length} 抽)`, 36, 92);
+      ctx.fillStyle = '#FBBF24'; ctx.font = 'bold 15px sans-serif';
+      ctx.fillText(`模擬花費：NT$ ${(currentResults.value.length * ticketPriceNtd.value).toLocaleString()}   |   歐皇大獎：${currentResults.value.filter(r => r.isLucky).length} 件`, 36, 124);
+      const topList = currentResultsAggregated.value.slice(0, 8);
+      topList.forEach((it, i) => {
+        const y = 168 + i * 26;
+        ctx.fillStyle = it.isLucky ? '#FDE047' : '#E2E8F0';
+        ctx.font = it.isLucky ? 'bold 15px sans-serif' : '14px sans-serif';
+        ctx.fillText(`${it.isLucky ? '★ ' : '• '}${it.name}`, 36, y);
+        ctx.fillStyle = '#94A3B8'; ctx.font = 'bold 14px monospace';
+        ctx.fillText(`×${it.count}`, 590, y);
+      });
+      ctx.fillStyle = '#64748B'; ctx.font = '12px sans-serif';
+      ctx.fillText('Artale Interactive Simulator · ' + new Date().toLocaleDateString('zh-TW'), 36, 386);
+      downloadCanvasPng(c, `artale_gacha_${currentResults.value.length}pulls.png`);
+    }
+
+    // 鍵盤快捷鍵 (I 背包 / P 機率 / Esc 關閉 / Space 鍛造連衝) + 環境粒子引擎
+    if (typeof window !== 'undefined') {
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key === 'Escape') {
+          drawerOpen.value = false;
+          showResultModal.value = false;
+          chaseModalOpen.value = false;
+          isBgmModalOpen.value = false;
+        } else if (e.key === 'i' || e.key === 'I') {
+          drawerOpen.value = !(drawerOpen.value && drawerTab.value === 'inventory');
+          drawerTab.value = 'inventory';
+        } else if (e.key === 'p' || e.key === 'P') {
+          drawerOpen.value = !(drawerOpen.value && drawerTab.value === 'pool');
+          drawerTab.value = 'pool';
+        } else if (e.code === 'Space' && currentView.value === 'forge' && !drawerOpen.value && !isBgmModalOpen.value) {
+          e.preventDefault();
+          if (!isForging.value && currentForgeItem.value && selectedScroll.value && !currentForgeItem.value.isDestroyed) {
+            applyScroll();
+          }
+        }
+      });
+
+      // 環境粒子 Canvas
+      requestAnimationFrame(() => {
+        const cv = document.getElementById('ambient-canvas');
+        if (!cv) return;
+        const ctx = cv.getContext('2d');
+        const resize = () => { cv.width = window.innerWidth; cv.height = window.innerHeight; };
+        resize();
+        window.addEventListener('resize', resize);
+        const pts = Array.from({ length: 34 }, () => ({
+          x: Math.random() * cv.width,
+          y: Math.random() * cv.height,
+          r: 2 + Math.random() * 3.5,
+          vx: (Math.random() - 0.5) * 0.55,
+          vy: 0.35 + Math.random() * 0.85,
+          a: 0.25 + Math.random() * 0.55,
+          rot: Math.random() * Math.PI * 2
+        }));
+        function loop() {
+          ctx.clearRect(0, 0, cv.width, cv.height);
+          const th = activeTheme.value;
+          for (const p of pts) {
+            p.x += p.vx + Math.sin(p.y * 0.01) * 0.3;
+            p.y += p.vy;
+            p.rot += 0.015;
+            if (p.y > cv.height + 10) { p.y = -10; p.x = Math.random() * cv.width; }
+            if (p.x < -10) p.x = cv.width + 10;
+            if (p.x > cv.width + 10) p.x = -10;
+            ctx.save();
+            ctx.globalAlpha = p.a;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            if (th === 'xmas') {
+              ctx.fillStyle = '#E0F2FE';
+              ctx.beginPath(); ctx.arc(0, 0, p.r * 0.85, 0, Math.PI * 2); ctx.fill();
+            } else if (th === 'witch') {
+              ctx.fillStyle = '#C084FC';
+              ctx.beginPath(); ctx.arc(0, 0, p.r * 0.9, 0, Math.PI * 2); ctx.fill();
+            } else if (th === 'cygnus') {
+              ctx.fillStyle = '#FEF08A';
+              ctx.fillRect(-p.r, -p.r * 0.35, p.r * 2, p.r * 0.7);
+            } else {
+              // 楓葉暖金光瓣
+              ctx.fillStyle = '#FB923C';
+              ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.3, p.r * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+          }
+          requestAnimationFrame(loop);
+        }
+        loop();
+      });
     }
 
     return {
@@ -1976,7 +2221,23 @@ createApp({
       resetCurrentForgeItem,
       getStatName,
       getScrollBonusDesc,
-      applyScroll
+      applyScroll,
+      // v6 擴充導出
+      drawerOpen,
+      drawerTab,
+      openDrawer,
+      ticketPriceNtd,
+      broadcastMsg,
+      triggerBroadcast,
+      chaseModalOpen,
+      chaseTargetName,
+      chaseResult,
+      openChaseModal,
+      runChaseSimulation,
+      activeTheme,
+      equipTierInfo,
+      exportForgeCardPng,
+      exportGachaCardPng
     };
   }
 }).mount('#app');
