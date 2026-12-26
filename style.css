@@ -1208,3 +1208,75 @@ html, body {
   box-shadow: 0 0 42px rgba(251, 191, 36, 0.42), inset 0 0 28px rgba(251, 191, 36, 0.1) !important;
 }
 
+/* ==========================================================================
+   v10 時裝模擬系統 (Fashion Dressing Studio)
+   ========================================================================== */
+.fashion-studio {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 16px 16px;
+  min-height: calc(100vh - 54px);
+}
+@media (max-width: 1080px) {
+  .fashion-studio { grid-template-columns: 1fr; min-height: auto; }
+}
+
+.fashion-stage-box {
+  position: relative;
+  height: 250px;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.fashion-stage-box.bg-cyber {
+  background: radial-gradient(circle at 50% 40%, rgba(56, 189, 248, 0.24), rgba(168, 85, 247, 0.14) 55%, rgba(6, 9, 20, 0.96) 100%);
+}
+.fashion-stage-box.bg-market {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.25), rgba(6, 9, 20, 0.72)), url('./images/free-market-bg.jpg') center/cover no-repeat;
+}
+.fashion-stage-box.bg-xmas {
+  background: radial-gradient(circle at 50% 25%, rgba(186, 230, 253, 0.35), rgba(14, 116, 144, 0.28) 55%, rgba(8, 16, 36, 0.96) 100%);
+}
+.fashion-stage-box.bg-witch {
+  background: radial-gradient(circle at 50% 30%, rgba(192, 132, 252, 0.35), rgba(126, 34, 206, 0.22) 55%, rgba(12, 6, 24, 0.96) 100%);
+}
+
+.fashion-avatar-img {
+  image-rendering: pixelated;
+  transform: scale(1.95);
+  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.72));
+  transition: opacity 0.18s ease;
+}
+
+.fashion-item-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.fashion-item-card:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(253, 224, 71, 0.48);
+  transform: translateY(-2px);
+}
+.fashion-item-card.is-worn {
+  background: linear-gradient(150deg, rgba(251, 191, 36, 0.24), rgba(236, 72, 153, 0.14));
+  border-color: #FDE047;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.34);
+}
+
+

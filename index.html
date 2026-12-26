@@ -13,16 +13,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 
 <!-- 引入獨立楓之谷樣式表 -->
-<link rel="stylesheet" href="style.css?v=20261226_v9_full">
+<link rel="stylesheet" href="style.css?v=20261226_v10_fashion">
 
 <!-- 引入獨立轉蛋機率表資料庫 -->
-<script src="pools.js?v=20261226_v9_full"></script>
+<script src="pools.js?v=20261226_v10_fashion"></script>
 
 <!-- 引入楓之谷 1,366 首官方背景音樂庫 -->
-<script src="bgm-data.js?v=20261226_v9_full"></script>
+<script src="bgm-data.js?v=20261226_v10_fashion"></script>
 
 <!-- 引入 Artale 裝備與卷軸資料庫以及經典音效系統 -->
-<script src="scroll-data.js?v=20261226_v9_full"></script>
+<script src="scroll-data.js?v=20261226_v10_fashion"></script>
+
+<!-- 引入 Artale 商城與轉蛋時裝資料庫 (TWMS/256) -->
+<script src="fashion-data.js?v=20261226_v10_fashion"></script>
 
 <!-- 引入 YouTube Iframe Player API -->
 <script>
@@ -92,6 +95,11 @@
       <span class="rail-lbl">鍛造</span>
     </button>
 
+    <button class="rail-btn" :class="{ active: currentView === 'fashion' }" @click="currentView = 'fashion'" title="時裝模擬系統 (商城 + 轉蛋穿搭)">
+      <svg viewBox="0 0 24 24" class="w-5 h-5 text-pink-300" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+      <span class="rail-lbl">時裝</span>
+    </button>
+
     <button class="rail-btn" :class="{ active: currentView === 'pk' }" @click="currentView = 'pk'" title="實況／朋友歐氣 PK 對決">
       <svg viewBox="0 0 24 24" class="w-5 h-5 text-rose-300" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/></svg>
       <span class="rail-lbl">PK</span>
@@ -111,11 +119,6 @@
       <span class="rail-lbl">背包</span>
     </button>
 
-    <button class="rail-btn" @click="openDrawer('stats')" title="歐皇統計與雪花損益">
-      <svg viewBox="0 0 24 24" class="w-5 h-5 text-purple-300" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-      <span class="rail-lbl">損益</span>
-    </button>
-
     <button class="rail-btn mt-auto" @click="isBgmModalOpen = true" title="1,366 首官方 BGM 音樂庫">
       <svg viewBox="0 0 24 24" class="w-5 h-5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
       <span class="rail-lbl">OST</span>
@@ -124,23 +127,23 @@
 
   <!-- ================= 行動端底部霓虹 Dock ================= -->
   <nav class="mobile-dock">
-    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-2 py-1 rounded-xl" :class="currentView === 'market' ? 'text-amber-300 bg-amber-400/15' : 'text-slate-400'" @click="currentView = 'market'">
+    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-1.5 py-1 rounded-xl" :class="currentView === 'market' ? 'text-amber-300 bg-amber-400/15' : 'text-slate-400'" @click="currentView = 'market'">
       <span>🏛️</span><span>大廳</span>
     </button>
-    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-2 py-1 rounded-xl" :class="currentView === 'gacha' ? 'text-amber-300 bg-amber-400/15' : 'text-slate-400'" @click="currentView = 'gacha'">
+    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-1.5 py-1 rounded-xl" :class="currentView === 'gacha' ? 'text-amber-300 bg-amber-400/15' : 'text-slate-400'" @click="currentView = 'gacha'">
       <span>🎰</span><span>轉蛋</span>
     </button>
-    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-2 py-1 rounded-xl" :class="currentView === 'forge' ? 'text-sky-300 bg-sky-400/15' : 'text-slate-400'" @click="currentView = 'forge'">
+    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-1.5 py-1 rounded-xl" :class="currentView === 'forge' ? 'text-sky-300 bg-sky-400/15' : 'text-slate-400'" @click="currentView = 'forge'">
       <span>🔨</span><span>鍛造</span>
     </button>
-    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-2 py-1 rounded-xl" :class="currentView === 'pk' ? 'text-rose-300 bg-rose-400/15' : 'text-slate-400'" @click="currentView = 'pk'">
+    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-1.5 py-1 rounded-xl" :class="currentView === 'fashion' ? 'text-pink-300 bg-pink-400/15' : 'text-slate-400'" @click="currentView = 'fashion'">
+      <span>👗</span><span>時裝</span>
+    </button>
+    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-1.5 py-1 rounded-xl" :class="currentView === 'pk' ? 'text-rose-300 bg-rose-400/15' : 'text-slate-400'" @click="currentView = 'pk'">
       <span>⚔️</span><span>PK</span>
     </button>
-    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-2 py-1 rounded-xl" :class="currentView === 'hall' ? 'text-yellow-300 bg-yellow-400/15' : 'text-slate-400'" @click="currentView = 'hall'">
+    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-1.5 py-1 rounded-xl" :class="currentView === 'hall' ? 'text-yellow-300 bg-yellow-400/15' : 'text-slate-400'" @click="currentView = 'hall'">
       <span>🏆</span><span>殿堂</span>
-    </button>
-    <button class="flex flex-col items-center gap-0.5 text-[10px] font-black px-2 py-1 rounded-xl text-slate-300" @click="openDrawer('inventory')">
-      <span>🎒</span><span>背包</span>
     </button>
   </nav>
 
@@ -163,7 +166,7 @@
 
         <span class="hidden md:inline text-white/20">/</span>
         <span class="hidden md:inline text-xs font-bold tracking-wider uppercase text-slate-300 truncate">
-          {{ currentView === 'market' ? '00 · 雙門戶傳送大廳' : (currentView === 'gacha' ? '01 · ' + activePool.shortName : (currentView === 'forge' ? '02 · 神匠之垂鍛造台' : (currentView === 'pk' ? '03 · 歐氣 PK 競技場' : '04 · 榮耀殿堂 / 圖鑑 / 成就'))) }}
+          {{ currentView === 'market' ? '00 · 雙門戶傳送大廳' : (currentView === 'gacha' ? '01 · ' + activePool.shortName : (currentView === 'forge' ? '02 · 神匠之垂鍛造台' : (currentView === 'fashion' ? '03 · 時裝紙娃娃穿搭室' : (currentView === 'pk' ? '04 · 歐氣 PK 競技場' : '05 · 榮耀殿堂 / 圖鑑 / 成就')))) }}
         </span>
 
         <!-- 即時全服廣播條 (若有) -->
@@ -1111,6 +1114,187 @@
           <span v-else class="text-[10px] font-mono text-slate-500 shrink-0">未解鎖</span>
         </div>
       </div>
+    </section>
+
+    <!-- ========================================================================
+         場景 6: Artale 時裝模擬系統 (FASHION DRESSING STUDIO)
+         ======================================================================== -->
+    <section v-if="currentView === 'fashion'" class="fashion-studio animate-scale-in">
+
+      <!-- 左欄：即時紙娃娃角色預覽舞台 + 姿勢/表情/膚色 + 目前穿戴清單 -->
+      <aside class="epic-panel p-4 flex flex-col gap-3 max-h-[calc(100vh-84px)] overflow-y-auto">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="font-display text-[10px] font-black tracking-widest text-pink-400">AVATAR STUDIO</div>
+            <h2 class="text-base font-black text-white">👗 即時紙娃娃試衣間</h2>
+          </div>
+          <!-- 背景切換 -->
+          <div class="flex items-center gap-1">
+            <button v-for="bg in fashionBgs" :key="bg.id" @click="fashionBg = bg.id"
+                    class="w-7 h-7 rounded-lg text-xs flex items-center justify-center border cursor-pointer transition-all"
+                    :class="fashionBg === bg.id ? 'bg-pink-400/25 border-pink-400' : 'bg-white/5 border-white/10 hover:bg-white/10'"
+                    :title="bg.name">{{ bg.icon }}</button>
+          </div>
+        </div>
+
+        <!-- 紙娃娃實時預覽舞台 -->
+        <div class="fashion-stage-box" :class="'bg-' + fashionBg">
+          <div v-if="fashionAvatarLoading" class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-slate-950/75 border border-sky-400/40 text-[10px] text-sky-300 font-mono animate-pulse">
+            RENDERING...
+          </div>
+          <img :src="fashionAvatarUrl"
+               alt="MapleStory Avatar Preview"
+               class="fashion-avatar-img"
+               :class="{ 'opacity-60': fashionAvatarLoading }"
+               @load="fashionAvatarLoading = false"
+               @error="fashionAvatarLoading = false" />
+          <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between text-[10px]">
+            <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-950/75 border border-white/15 text-slate-200 cursor-pointer font-bold">
+              <input type="checkbox" v-model="fashionAnimated" class="accent-pink-400 w-3 h-3">
+              <span>動態 GIF</span>
+            </label>
+            <div class="flex items-center gap-1 bg-slate-950/75 px-2 py-0.5 rounded border border-white/15">
+              <button v-for="sk in fashionSkins" :key="sk.id" @click="fashionSkin = sk.id"
+                      class="w-3.5 h-3.5 rounded-full border cursor-pointer transition-transform"
+                      :class="fashionSkin === sk.id ? 'scale-125 border-yellow-300 ring-1 ring-yellow-300' : 'border-white/30'"
+                      :style="{ background: sk.color }" :title="sk.name"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 動作姿勢 & 表情切換 -->
+        <div class="glass-well p-2.5 flex flex-col gap-2">
+          <div class="flex items-center gap-1 overflow-x-auto pb-0.5">
+            <span class="text-[10px] text-slate-400 font-bold shrink-0 mr-0.5">姿勢</span>
+            <button v-for="ps in fashionPoses" :key="ps.id" @click="fashionPose = ps.id"
+                    class="px-2 py-1 rounded-md text-[10px] font-bold shrink-0 cursor-pointer border"
+                    :class="fashionPose === ps.id ? 'bg-pink-400 text-slate-950 border-pink-300 font-black' : 'bg-white/5 text-slate-300 border-white/10'">
+              {{ ps.name }}
+            </button>
+          </div>
+          <div class="flex items-center gap-1 overflow-x-auto pb-0.5">
+            <span class="text-[10px] text-slate-400 font-bold shrink-0 mr-0.5">表情</span>
+            <button v-for="ex in fashionExpressions" :key="ex.id" @click="fashionExpression = ex.id"
+                    class="px-2 py-1 rounded-md text-[10px] font-bold shrink-0 cursor-pointer border"
+                    :class="fashionExpression === ex.id ? 'bg-amber-400 text-slate-950 border-amber-300 font-black' : 'bg-white/5 text-slate-300 border-white/10'">
+              {{ ex.name }}
+            </button>
+          </div>
+        </div>
+
+        <!-- 快速穿搭操作 + 收藏 -->
+        <div class="flex items-center gap-1.5">
+          <input type="text" v-model="fashionSaveName" placeholder="替這套穿搭取名 (例如：聖誕精靈)" class="dark-input flex-1 text-xs py-1.5 px-2.5" />
+          <button @click="saveCurrentOutfit" class="btn-cyber px-3 py-1.5 text-xs shrink-0">❤️ 收藏</button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button @click="randomizeOutfit" class="btn-ghost py-1.5 text-xs text-pink-200 border-pink-400/35">🎲 隨機穿搭靈感</button>
+          <button @click="resetOutfit" class="btn-ghost py-1.5 text-xs text-rose-300 border-rose-500/30">🧼 全部脫下</button>
+        </div>
+
+        <!-- 目前穿戴中部位列表 -->
+        <div class="glass-well p-2.5 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-300">
+            <span>目前穿戴清單 ({{ wornFashionList.length }} 件)</span>
+            <span class="text-[10px] text-slate-500">點擊 ✕ 單獨脫下</span>
+          </div>
+          <div class="space-y-1 max-h-40 overflow-y-auto pr-1">
+            <div v-for="w in wornFashionList" :key="w.slot"
+                 class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px]">
+              <div class="flex items-center gap-2 min-w-0">
+                <img :src="getFashionIconUrl(w.item.id)" class="w-5 h-5 object-contain shrink-0" />
+                <span class="text-[10px] text-pink-300 font-bold shrink-0">[{{ w.slotLabel }}]</span>
+                <span class="text-white font-bold truncate">{{ w.item.name }}</span>
+              </div>
+              <button v-if="w.slot !== 'hair' && w.slot !== 'face'" @click="unequipFashionSlot(w.slot)" class="text-slate-400 hover:text-rose-400 font-bold shrink-0 cursor-pointer">✕</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 右欄：商城＋轉蛋時裝衣櫃 / 全服即時搜尋 / 我的最愛穿搭庫 -->
+      <div class="cyber-panel p-4 flex flex-col gap-3 max-h-[calc(100vh-84px)]">
+        <!-- 來源分頁 + 搜尋列 -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-white/10">
+          <div class="inline-flex p-1 rounded-xl bg-white/5 border border-white/10 flex-wrap gap-1">
+            <button @click="fashionSourceTab = 'all'" class="px-3 py-1.5 rounded-lg text-xs font-black cursor-pointer" :class="fashionSourceTab === 'all' ? 'bg-pink-400 text-slate-950' : 'text-slate-300'">全部 ({{ fashionCatalog.length }})</button>
+            <button @click="fashionSourceTab = 'gacha'" class="px-3 py-1.5 rounded-lg text-xs font-black cursor-pointer" :class="fashionSourceTab === 'gacha' ? 'bg-amber-400 text-slate-950' : 'text-slate-300'">🎰 轉蛋時裝</button>
+            <button @click="fashionSourceTab = 'shop'" class="px-3 py-1.5 rounded-lg text-xs font-black cursor-pointer" :class="fashionSourceTab === 'shop' ? 'bg-sky-400 text-slate-950' : 'text-slate-300'">🛍️ 商城熱門</button>
+            <button @click="fashionSourceTab = 'live'" class="px-3 py-1.5 rounded-lg text-xs font-black cursor-pointer" :class="fashionSourceTab === 'live' ? 'bg-emerald-400 text-slate-950' : 'text-slate-300'">🌐 全服即時搜尋</button>
+            <button @click="fashionSourceTab = 'saved'" class="px-3 py-1.5 rounded-lg text-xs font-black cursor-pointer" :class="fashionSourceTab === 'saved' ? 'bg-rose-400 text-slate-950' : 'text-slate-300'">❤️ 我的收藏 ({{ savedOutfits.length }})</button>
+          </div>
+
+          <div v-if="fashionSourceTab !== 'saved'" class="flex items-center gap-1.5">
+            <input type="text" v-model="fashionSearch" @keyup.enter="searchLiveMapleFashion"
+                   placeholder="🔍 搜尋時裝 (聖誕, 翅膀, 貓耳, 魔女...)"
+                   class="dark-input text-xs py-1.5 px-3 w-52 sm:w-60" />
+            <button @click="searchLiveMapleFashion" class="btn-ghost px-3 py-1.5 text-xs text-emerald-300 border-emerald-400/40 shrink-0" title="直接連線楓之谷官方資料庫搜尋任何時裝">
+              {{ fashionLiveLoading ? '搜尋中...' : '🌐 搜全服' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB: ❤️ 我的最愛穿搭庫 -->
+        <template v-if="fashionSourceTab === 'saved'">
+          <div v-if="savedOutfits.length === 0" class="flex-1 flex flex-col items-center justify-center text-center p-10">
+            <span class="text-5xl mb-3">❤️</span>
+            <h3 class="text-lg font-black text-white">尚未收藏任何穿搭組合</h3>
+            <p class="text-xs text-slate-400 mt-1">在左側自由搭好喜歡的造型後，輸入名稱並點擊「❤️ 收藏」，即可隨時一鍵換裝比較！</p>
+          </div>
+          <div v-else class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 pr-1 content-start">
+            <div v-for="(outf, idx) in savedOutfits" :key="outf.uid" class="epic-panel p-3.5 flex flex-col gap-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-black text-white truncate">{{ outf.name }}</span>
+                <button @click="deleteSavedOutfit(idx)" class="text-slate-500 hover:text-rose-400 text-xs font-bold cursor-pointer">✕</button>
+              </div>
+              <div class="h-28 rounded-xl bg-slate-950/70 border border-white/10 flex items-center justify-center overflow-hidden">
+                <img :src="outf.previewUrl" :alt="outf.name" class="h-24 object-contain" style="image-rendering: pixelated;" />
+              </div>
+              <div class="flex items-center justify-between text-[10px] text-slate-400">
+                <span>{{ Object.keys(outf.equipped).length }} 件穿搭</span>
+                <span>{{ outf.savedAt }}</span>
+              </div>
+              <button @click="applySavedOutfit(outf)" class="btn-cyber w-full py-2 text-xs">👗 一鍵換上這套</button>
+            </div>
+          </div>
+        </template>
+
+        <!-- TAB: 衣櫃網格 (全部 / 轉蛋 / 商城 / 全服即時搜尋) -->
+        <template v-else>
+          <!-- 部位篩選膠囊 -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 shrink-0">
+            <button v-for="sl in fashionSlotDefs" :key="sl.id" @click="fashionActiveSlot = sl.id"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer border transition-all"
+                    :class="fashionActiveSlot === sl.id ? 'bg-amber-400 text-slate-950 border-amber-300 font-black' : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'">
+              {{ sl.icon }} {{ sl.name }}
+            </button>
+          </div>
+
+          <div v-if="fashionSourceTab === 'live' && fashionLiveResults.length === 0 && !fashionLiveLoading"
+               class="flex-1 flex flex-col items-center justify-center text-center p-8 text-slate-400 text-xs">
+            <span class="text-4xl mb-2">🌐</span>
+            <p class="text-sm font-bold text-white">輸入任意楓之谷時裝關鍵字並按「🌐 搜全服」</p>
+            <p class="mt-1">例如：聖誕、貓耳、兔耳、黑翼、蝴蝶結、透明、西格諾斯、魔女、婚紗、學園...</p>
+          </div>
+
+          <div v-else class="flex-1 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 pr-1 content-start">
+            <div v-for="item in displayedFashionItems.slice(0, 120)" :key="item.id"
+                 @click="toggleWearFashion(item)"
+                 class="fashion-item-card"
+                 :class="{ 'is-worn': isFashionItemWorn(item) }">
+              <span class="absolute top-1.5 left-1.5 px-1.5 py-0.2 rounded text-[8.5px] font-black"
+                    :class="item.source === 'gacha' ? 'bg-amber-400/25 text-amber-300' : (item.source === 'live' ? 'bg-emerald-400/25 text-emerald-300' : 'bg-sky-400/20 text-sky-300')">
+                {{ item.source === 'gacha' ? '轉蛋' : (item.source === 'live' ? '全服' : '商城') }}
+              </span>
+              <span v-if="isFashionItemWorn(item)" class="absolute top-1.5 right-1.5 text-[10px] text-yellow-300 font-black">✓</span>
+              <img :src="getFashionIconUrl(item.id)" :alt="item.name" class="w-10 h-10 object-contain mt-3 mb-0.5" loading="lazy" />
+              <div class="text-[11px] font-bold text-white leading-tight line-clamp-2">{{ item.name }}</div>
+              <div class="text-[9px] text-slate-400">{{ getFashionSlotLabel(item.slot) }}</div>
+            </div>
+          </div>
+        </template>
+      </div>
+
     </section>
 
   </div>
@@ -3130,6 +3314,285 @@ createApp({
       }
     }
 
+    // =========================================================================
+    // v10 時裝模擬系統 (Artale Fashion Dressing Studio · TWMS/256 即時紙娃娃)
+    // =========================================================================
+    const FASHION_REGION = 'TWMS';
+    const FASHION_VERSION = '256';
+    const fashionCatalog = ref(window.FASHION_CATALOG || []);
+    const fashionSourceTab = ref('all'); // 'all' | 'gacha' | 'shop' | 'live' | 'saved'
+    const fashionActiveSlot = ref('all');
+    const fashionSearch = ref('');
+    const fashionLiveResults = ref([]);
+    const fashionLiveLoading = ref(false);
+    const fashionAvatarLoading = ref(false);
+
+    const fashionBg = ref('cyber');
+    const fashionBgs = [
+      { id: 'cyber', icon: '🌌', name: '賽博極光' },
+      { id: 'market', icon: '🏘️', name: '自由市場' },
+      { id: 'xmas', icon: '❄️', name: '聖誕雪景' },
+      { id: 'witch', icon: '🌙', name: '暗夜魔女' }
+    ];
+    const fashionSkin = ref(2000);
+    const fashionSkins = [
+      { id: 2000, name: '白皙', color: '#FDE8D7' },
+      { id: 2001, name: '粉嫩', color: '#FAD4C0' },
+      { id: 2002, name: '健康', color: '#E8B896' },
+      { id: 2003, name: '小麥', color: '#C68B59' },
+      { id: 2004, name: '蒼白', color: '#E2E8F0' },
+      { id: 2012, name: '精靈白', color: '#FFF5F5' }
+    ];
+    const fashionPose = ref('stand1');
+    const fashionPoses = [
+      { id: 'stand1', name: '站立' },
+      { id: 'walk1', name: '走路' },
+      { id: 'jump', name: '跳躍' },
+      { id: 'alert', name: '警戒' },
+      { id: 'prone', name: '趴下' },
+      { id: 'sit', name: '坐下' }
+    ];
+    const fashionExpression = ref('default');
+    const fashionExpressions = [
+      { id: 'default', name: '預設' },
+      { id: 'smile', name: '微笑' },
+      { id: 'wink', name: '眨眼' },
+      { id: 'bewildered', name: '驚訝' },
+      { id: 'angry', name: '生氣' },
+      { id: 'cry', name: '哭泣' },
+      { id: 'love', name: '愛心' }
+    ];
+    const fashionAnimated = ref(false);
+
+    const fashionSlotDefs = [
+      { id: 'all', icon: '✨', name: '全部部位' },
+      { id: 'hair', icon: '💇', name: '髮型' },
+      { id: 'face', icon: '😊', name: '臉型' },
+      { id: 'hat', icon: '🎩', name: '帽子' },
+      { id: 'faceAcc', icon: '😷', name: '臉飾' },
+      { id: 'eyeAcc', icon: '🕶️', name: '眼飾' },
+      { id: 'earring', icon: '💎', name: '耳環' },
+      { id: 'overall', icon: '👗', name: '套服' },
+      { id: 'top', icon: '👕', name: '上衣' },
+      { id: 'bottom', icon: '👖', name: '褲/裙' },
+      { id: 'cape', icon: '🪽', name: '披風' },
+      { id: 'weapon', icon: '🪄', name: '武器' },
+      { id: 'glove', icon: '🧤', name: '手套' },
+      { id: 'shoes', icon: '👟', name: '鞋子' }
+    ];
+    function getFashionSlotLabel(slot) {
+      const f = fashionSlotDefs.find(s => s.id === slot);
+      return f ? f.name : slot;
+    }
+    function getFashionIconUrl(id) {
+      return `https://maplestory.io/api/${FASHION_REGION}/${FASHION_VERSION}/item/${id}/icon`;
+    }
+
+    // 預設初始穿搭
+    const defaultHair = fashionCatalog.value.find(x => x.slot === 'hair') || { id: 30000, name: '基本髮型', slot: 'hair' };
+    const defaultFace = fashionCatalog.value.find(x => x.slot === 'face') || { id: 20000, name: '基本臉型', slot: 'face' };
+    const defaultOverall = fashionCatalog.value.find(x => x.slot === 'overall') || { id: 1050004, name: '藍色制服', slot: 'overall' };
+    const fashionEquipped = ref({
+      hair: defaultHair,
+      face: defaultFace,
+      overall: defaultOverall
+    });
+
+    function buildAvatarUrl(eqMap, skinId, pose, expr, animated) {
+      const bodyId = skinId;
+      const headId = skinId + 10000;
+      const parts = [
+        { itemId: bodyId, region: FASHION_REGION, version: FASHION_VERSION },
+        { itemId: headId, region: FASHION_REGION, version: FASHION_VERSION }
+      ];
+      Object.entries(eqMap).forEach(([slot, it]) => {
+        if (!it || !it.id) return;
+        const entry = { itemId: it.id, region: FASHION_REGION, version: FASHION_VERSION };
+        if (slot === 'face' && expr && expr !== 'default') {
+          entry.animationName = expr;
+        }
+        parts.push(entry);
+      });
+      const encoded = parts.map(p => encodeURIComponent(JSON.stringify(p))).join(',');
+      if (animated) {
+        return `https://maplestory.io/api/character/${encoded}/${pose}/animated?renderMode=default`;
+      }
+      return `https://maplestory.io/api/character/${encoded}/${pose}/0?renderMode=default`;
+    }
+
+    const fashionAvatarUrl = computed(() => {
+      return buildAvatarUrl(fashionEquipped.value, fashionSkin.value, fashionPose.value, fashionExpression.value, fashionAnimated.value);
+    });
+    watch(fashionAvatarUrl, () => {
+      fashionAvatarLoading.value = true;
+    });
+
+    const wornFashionList = computed(() => {
+      return Object.entries(fashionEquipped.value)
+        .filter(([, it]) => !!it)
+        .map(([slot, item]) => ({ slot, slotLabel: getFashionSlotLabel(slot), item }));
+    });
+
+    function isFashionItemWorn(item) {
+      return fashionEquipped.value[item.slot] && fashionEquipped.value[item.slot].id === item.id;
+    }
+    function toggleWearFashion(item) {
+      const next = { ...fashionEquipped.value };
+      if (next[item.slot] && next[item.slot].id === item.id) {
+        if (item.slot !== 'hair' && item.slot !== 'face') {
+          delete next[item.slot];
+        }
+      } else {
+        next[item.slot] = item;
+        // 楓之谷規則：穿套服會自動脫下上衣與褲裙；穿上衣/褲裙會自動脫下套服
+        if (item.slot === 'overall') {
+          delete next.top;
+          delete next.bottom;
+        } else if (item.slot === 'top' || item.slot === 'bottom') {
+          delete next.overall;
+        }
+      }
+      fashionEquipped.value = next;
+      playCoin();
+    }
+    function unequipFashionSlot(slot) {
+      const next = { ...fashionEquipped.value };
+      delete next[slot];
+      fashionEquipped.value = next;
+    }
+    function resetOutfit() {
+      fashionEquipped.value = {
+        hair: fashionEquipped.value.hair || defaultHair,
+        face: fashionEquipped.value.face || defaultFace
+      };
+      playNormalWin();
+    }
+    function randomizeOutfit() {
+      const pick = (slot) => {
+        const list = fashionCatalog.value.filter(x => x.slot === slot);
+        return list.length ? list[Math.floor(Math.random() * list.length)] : null;
+      };
+      const next = {
+        hair: pick('hair') || defaultHair,
+        face: pick('face') || defaultFace,
+        hat: pick('hat'),
+        overall: pick('overall'),
+        cape: pick('cape'),
+        weapon: pick('weapon'),
+        shoes: pick('shoes')
+      };
+      if (Math.random() > 0.4) next.faceAcc = pick('faceAcc');
+      if (Math.random() > 0.5) next.eyeAcc = pick('eyeAcc');
+      if (Math.random() > 0.4) next.earring = pick('earring');
+      if (Math.random() > 0.5) next.glove = pick('glove');
+      Object.keys(next).forEach(k => { if (!next[k]) delete next[k]; });
+      fashionEquipped.value = next;
+      playLuckyWin();
+    }
+
+    const displayedFashionItems = computed(() => {
+      let list = fashionSourceTab.value === 'live' ? fashionLiveResults.value : fashionCatalog.value;
+      if (fashionSourceTab.value === 'gacha') list = list.filter(x => x.source === 'gacha');
+      else if (fashionSourceTab.value === 'shop') list = list.filter(x => x.source === 'shop');
+
+      if (fashionActiveSlot.value !== 'all') {
+        list = list.filter(x => x.slot === fashionActiveSlot.value);
+      }
+      const kw = fashionSearch.value.trim().toLowerCase();
+      if (kw && fashionSourceTab.value !== 'live') {
+        list = list.filter(x => x.name.toLowerCase().includes(kw) || (x.tag && x.tag.toLowerCase().includes(kw)));
+      }
+      return list;
+    });
+
+    function mapSubCategoryToSlot(sub) {
+      if (!sub) return null;
+      const s = sub.toLowerCase();
+      if (s === 'hair') return 'hair';
+      if (s === 'face') return 'face';
+      if (s === 'hat') return 'hat';
+      if (s.includes('face acc')) return 'faceAcc';
+      if (s.includes('eye')) return 'eyeAcc';
+      if (s.includes('earring')) return 'earring';
+      if (s === 'overall') return 'overall';
+      if (s === 'top') return 'top';
+      if (s === 'bottom') return 'bottom';
+      if (s === 'cape') return 'cape';
+      if (s === 'glove') return 'glove';
+      if (s === 'shoes') return 'shoes';
+      if (s === 'cash' || s.includes('sword') || s.includes('wand') || s.includes('staff') || s.includes('bow') || s.includes('claw') || s.includes('dagger') || s.includes('gun') || s.includes('spear') || s.includes('polearm')) return 'weapon';
+      return null;
+    }
+
+    async function searchLiveMapleFashion() {
+      const kw = fashionSearch.value.trim();
+      if (!kw) return;
+      fashionSourceTab.value = 'live';
+      fashionLiveLoading.value = true;
+      try {
+        const url = `https://maplestory.io/api/${FASHION_REGION}/${FASHION_VERSION}/item?overallCategoryFilter=Equip&searchFor=${encodeURIComponent(kw)}&count=60`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          fashionLiveResults.value = (Array.isArray(data) ? data : [])
+            .map(x => ({
+              id: x.id,
+              name: x.name,
+              slot: mapSubCategoryToSlot(x.typeInfo && x.typeInfo.subCategory),
+              source: 'live',
+              tag: '🌐 全服搜尋'
+            }))
+            .filter(x => x.id && x.name && x.slot);
+        }
+      } catch (e) {
+        fashionLiveResults.value = [];
+      } finally {
+        fashionLiveLoading.value = false;
+      }
+    }
+
+    // 我的最愛穿搭庫 (localStorage 持久化)
+    const fashionSaveName = ref('');
+    const savedOutfits = ref([]);
+    try {
+      const rawOutfits = JSON.parse(localStorage.getItem('artale_saved_outfits') || '[]');
+      if (Array.isArray(rawOutfits)) savedOutfits.value = rawOutfits;
+    } catch (e) {}
+
+    function persistSavedOutfits() {
+      try { localStorage.setItem('artale_saved_outfits', JSON.stringify(savedOutfits.value)); } catch (e) {}
+    }
+    function saveCurrentOutfit() {
+      const name = fashionSaveName.value.trim() || `我的穿搭 #${savedOutfits.value.length + 1}`;
+      const snap = {
+        uid: Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        name,
+        skin: fashionSkin.value,
+        pose: fashionPose.value,
+        expression: fashionExpression.value,
+        equipped: JSON.parse(JSON.stringify(fashionEquipped.value)),
+        previewUrl: buildAvatarUrl(fashionEquipped.value, fashionSkin.value, 'stand1', fashionExpression.value, false),
+        savedAt: new Date().toLocaleDateString('zh-TW')
+      };
+      savedOutfits.value.unshift(snap);
+      if (savedOutfits.value.length > 30) savedOutfits.value.pop();
+      persistSavedOutfits();
+      fashionSaveName.value = '';
+      playNormalWin();
+      triggerBroadcast(`👗 已將穿搭「${name}」收藏至我的最愛衣櫃！`);
+    }
+    function applySavedOutfit(outf) {
+      fashionSkin.value = outf.skin || 2000;
+      fashionPose.value = outf.pose || 'stand1';
+      fashionExpression.value = outf.expression || 'default';
+      fashionEquipped.value = JSON.parse(JSON.stringify(outf.equipped || {}));
+      playCoin();
+    }
+    function deleteSavedOutfit(idx) {
+      savedOutfits.value.splice(idx, 1);
+      persistSavedOutfits();
+    }
+
     return {
       currentView,
       allPools,
@@ -3262,7 +3725,42 @@ createApp({
       pkForgeState,
       pkForgeWinner,
       resetForgePk,
-      stepForgePk
+      stepForgePk,
+      // v10 時裝模擬系統導出
+      fashionCatalog,
+      fashionSourceTab,
+      fashionActiveSlot,
+      fashionSearch,
+      fashionLiveResults,
+      fashionLiveLoading,
+      fashionAvatarLoading,
+      fashionBg,
+      fashionBgs,
+      fashionSkin,
+      fashionSkins,
+      fashionPose,
+      fashionPoses,
+      fashionExpression,
+      fashionExpressions,
+      fashionAnimated,
+      fashionSlotDefs,
+      getFashionSlotLabel,
+      getFashionIconUrl,
+      fashionEquipped,
+      fashionAvatarUrl,
+      wornFashionList,
+      isFashionItemWorn,
+      toggleWearFashion,
+      unequipFashionSlot,
+      resetOutfit,
+      randomizeOutfit,
+      displayedFashionItems,
+      searchLiveMapleFashion,
+      fashionSaveName,
+      savedOutfits,
+      saveCurrentOutfit,
+      applySavedOutfit,
+      deleteSavedOutfit
     };
   }
 }).mount('#app');
