@@ -13,19 +13,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 
 <!-- 引入獨立楓之谷樣式表 -->
-<link rel="stylesheet" href="style.css?v=20261226_v10_fashion">
+<link rel="stylesheet" href="style.css?v=20261226_v10_artale_only">
 
 <!-- 引入獨立轉蛋機率表資料庫 -->
-<script src="pools.js?v=20261226_v10_fashion"></script>
+<script src="pools.js?v=20261226_v10_artale_only"></script>
 
 <!-- 引入楓之谷 1,366 首官方背景音樂庫 -->
-<script src="bgm-data.js?v=20261226_v10_fashion"></script>
+<script src="bgm-data.js?v=20261226_v10_artale_only"></script>
 
 <!-- 引入 Artale 裝備與卷軸資料庫以及經典音效系統 -->
-<script src="scroll-data.js?v=20261226_v10_fashion"></script>
+<script src="scroll-data.js?v=20261226_v10_artale_only"></script>
 
-<!-- 引入 Artale 商城與轉蛋時裝資料庫 (TWMS/256) -->
-<script src="fashion-data.js?v=20261226_v10_fashion"></script>
+<!-- 引入 Artale 商城與轉蛋時裝資料庫 (100% Artale 官方實裝) -->
+<script src="fashion-data.js?v=20261226_v10_artale_only"></script>
 
 <!-- 引入 YouTube Iframe Player API -->
 <script>
@@ -1192,11 +1192,11 @@
           <button @click="resetOutfit" class="btn-ghost py-1.5 text-xs text-rose-300 border-rose-500/30">🧼 全部脫下</button>
         </div>
 
-        <!-- 目前穿戴中部位列表 -->
+        <!-- 目前穿戴中部位列表 + 商場 WC 總價 -->
         <div class="glass-well p-2.5 flex flex-col gap-1.5">
           <div class="flex items-center justify-between text-[11px] font-bold text-slate-300">
-            <span>目前穿戴清單 ({{ wornFashionList.length }} 件)</span>
-            <span class="text-[10px] text-slate-500">點擊 ✕ 單獨脫下</span>
+            <span>目前穿戴 ({{ wornFashionList.length }} 件)</span>
+            <span class="font-display text-[11px] font-black text-amber-300">商場總價 {{ totalOutfitWc.toLocaleString() }} WC</span>
           </div>
           <div class="space-y-1 max-h-40 overflow-y-auto pr-1">
             <div v-for="w in wornFashionList" :key="w.slot"
@@ -1206,31 +1206,32 @@
                 <span class="text-[10px] text-pink-300 font-bold shrink-0">[{{ w.slotLabel }}]</span>
                 <span class="text-white font-bold truncate">{{ w.item.name }}</span>
               </div>
-              <button v-if="w.slot !== 'hair' && w.slot !== 'face'" @click="unequipFashionSlot(w.slot)" class="text-slate-400 hover:text-rose-400 font-bold shrink-0 cursor-pointer">✕</button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span v-if="w.item.price" class="text-[9px] font-mono text-amber-300">{{ w.item.price }}WC</span>
+                <button v-if="w.slot !== 'hair' && w.slot !== 'face'" @click="unequipFashionSlot(w.slot)" class="text-slate-400 hover:text-rose-400 font-bold cursor-pointer">✕</button>
+              </div>
             </div>
           </div>
         </div>
       </aside>
 
-      <!-- 右欄：商城＋轉蛋時裝衣櫃 / 全服即時搜尋 / 我的最愛穿搭庫 -->
+      <!-- 右欄：100% Artale 官方購物商場＋轉蛋時裝衣櫃 / 我的最愛穿搭庫 -->
       <div class="cyber-panel p-4 flex flex-col gap-3 max-h-[calc(100vh-84px)]">
         <!-- 來源分頁 + 搜尋列 -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-white/10">
           <div class="inline-flex p-1 rounded-xl bg-white/5 border border-white/10 flex-wrap gap-1">
-            <button @click="fashionSourceTab = 'all'" class="px-3 py-1.5 rounded-lg text-xs font-black cursor-pointer" :class="fashionSourceTab === 'all' ? 'bg-pink-400 text-slate-950' : 'text-slate-300'">全部 ({{ fashionCatalog.length }})</button>
-            <button @click="fashionSourceTab = 'gacha'" class="px-3 py-1.5 rounded-lg text-xs font-black cursor-pointer" :class="fashionSourceTab === 'gacha' ? 'bg-amber-400 text-slate-950' : 'text-slate-300'">🎰 轉蛋時裝</button>
-            <button @click="fashionSourceTab = 'shop'" class="px-3 py-1.5 rounded-lg text-xs font-black cursor-pointer" :class="fashionSourceTab === 'shop' ? 'bg-sky-400 text-slate-950' : 'text-slate-300'">🛍️ 商城熱門</button>
-            <button @click="fashionSourceTab = 'live'" class="px-3 py-1.5 rounded-lg text-xs font-black cursor-pointer" :class="fashionSourceTab === 'live' ? 'bg-emerald-400 text-slate-950' : 'text-slate-300'">🌐 全服即時搜尋</button>
+            <button @click="fashionSourceTab = 'all'" class="px-3 py-1.5 rounded-lg text-xs font-black cursor-pointer" :class="fashionSourceTab === 'all' ? 'bg-pink-400 text-slate-950' : 'text-slate-300'">全部 Artale ({{ fashionCatalog.length }})</button>
+            <button @click="fashionSourceTab = 'shop'" class="px-3 py-1.5 rounded-lg text-xs font-black cursor-pointer" :class="fashionSourceTab === 'shop' ? 'bg-sky-400 text-slate-950' : 'text-slate-300'">🛍️ 購物商場 (63)</button>
+            <button @click="fashionSourceTab = 'gacha'" class="px-3 py-1.5 rounded-lg text-xs font-black cursor-pointer" :class="fashionSourceTab === 'gacha' ? 'bg-amber-400 text-slate-950' : 'text-slate-300'">🎰 轉蛋限定 (27)</button>
+            <button @click="fashionSourceTab = 'base'" class="px-3 py-1.5 rounded-lg text-xs font-black cursor-pointer" :class="fashionSourceTab === 'base' ? 'bg-purple-400 text-slate-950' : 'text-slate-300'">💇 基礎髮臉</button>
             <button @click="fashionSourceTab = 'saved'" class="px-3 py-1.5 rounded-lg text-xs font-black cursor-pointer" :class="fashionSourceTab === 'saved' ? 'bg-rose-400 text-slate-950' : 'text-slate-300'">❤️ 我的收藏 ({{ savedOutfits.length }})</button>
           </div>
 
-          <div v-if="fashionSourceTab !== 'saved'" class="flex items-center gap-1.5">
-            <input type="text" v-model="fashionSearch" @keyup.enter="searchLiveMapleFashion"
-                   placeholder="🔍 搜尋時裝 (聖誕, 翅膀, 貓耳, 魔女...)"
-                   class="dark-input text-xs py-1.5 px-3 w-52 sm:w-60" />
-            <button @click="searchLiveMapleFashion" class="btn-ghost px-3 py-1.5 text-xs text-emerald-300 border-emerald-400/40 shrink-0" title="直接連線楓之谷官方資料庫搜尋任何時裝">
-              {{ fashionLiveLoading ? '搜尋中...' : '🌐 搜全服' }}
-            </button>
+          <div v-if="fashionSourceTab !== 'saved'" class="relative">
+            <input type="text" v-model="fashionSearch"
+                   placeholder="🔍 篩選 Artale 時裝 (聖誕, 拿破崙, 熊寶貝...)"
+                   class="dark-input text-xs py-1.5 px-3 w-56 sm:w-64 pr-7" />
+            <button v-if="fashionSearch" @click="fashionSearch = ''" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">✕</button>
           </div>
         </div>
 
@@ -1239,7 +1240,7 @@
           <div v-if="savedOutfits.length === 0" class="flex-1 flex flex-col items-center justify-center text-center p-10">
             <span class="text-5xl mb-3">❤️</span>
             <h3 class="text-lg font-black text-white">尚未收藏任何穿搭組合</h3>
-            <p class="text-xs text-slate-400 mt-1">在左側自由搭好喜歡的造型後，輸入名稱並點擊「❤️ 收藏」，即可隨時一鍵換裝比較！</p>
+            <p class="text-xs text-slate-400 mt-1">在左側自由搭好喜歡的 Artale 造型後，輸入名稱並點擊「❤️ 收藏」，即可隨時一鍵換裝比較！</p>
           </div>
           <div v-else class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 pr-1 content-start">
             <div v-for="(outf, idx) in savedOutfits" :key="outf.uid" class="epic-panel p-3.5 flex flex-col gap-2.5">
@@ -1259,8 +1260,17 @@
           </div>
         </template>
 
-        <!-- TAB: 衣櫃網格 (全部 / 轉蛋 / 商城 / 全服即時搜尋) -->
+        <!-- TAB: 100% Artale 官方衣櫃網格 -->
         <template v-else>
+          <!-- 6 大轉蛋限定套裝「一鍵整套試穿」快捷列 -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 shrink-0">
+            <span class="text-[10px] font-black text-amber-300 shrink-0">一鍵穿整套：</span>
+            <button v-for="st in artaleGachaSets" :key="st" @click="wearArtaleSet(st)"
+                    class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-400/12 hover:bg-amber-400/28 border border-amber-400/40 text-amber-100 shrink-0 cursor-pointer transition-all">
+              {{ st }}
+            </button>
+          </div>
+
           <!-- 部位篩選膠囊 -->
           <div class="flex items-center gap-1.5 overflow-x-auto pb-1 shrink-0">
             <button v-for="sl in fashionSlotDefs" :key="sl.id" @click="fashionActiveSlot = sl.id"
@@ -1270,26 +1280,19 @@
             </button>
           </div>
 
-          <div v-if="fashionSourceTab === 'live' && fashionLiveResults.length === 0 && !fashionLiveLoading"
-               class="flex-1 flex flex-col items-center justify-center text-center p-8 text-slate-400 text-xs">
-            <span class="text-4xl mb-2">🌐</span>
-            <p class="text-sm font-bold text-white">輸入任意楓之谷時裝關鍵字並按「🌐 搜全服」</p>
-            <p class="mt-1">例如：聖誕、貓耳、兔耳、黑翼、蝴蝶結、透明、西格諾斯、魔女、婚紗、學園...</p>
-          </div>
-
-          <div v-else class="flex-1 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 pr-1 content-start">
-            <div v-for="item in displayedFashionItems.slice(0, 120)" :key="item.id"
+          <div class="flex-1 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 pr-1 content-start">
+            <div v-for="item in displayedFashionItems" :key="item.id + '_' + item.name"
                  @click="toggleWearFashion(item)"
                  class="fashion-item-card"
                  :class="{ 'is-worn': isFashionItemWorn(item) }">
               <span class="absolute top-1.5 left-1.5 px-1.5 py-0.2 rounded text-[8.5px] font-black"
-                    :class="item.source === 'gacha' ? 'bg-amber-400/25 text-amber-300' : (item.source === 'live' ? 'bg-emerald-400/25 text-emerald-300' : 'bg-sky-400/20 text-sky-300')">
-                {{ item.source === 'gacha' ? '轉蛋' : (item.source === 'live' ? '全服' : '商城') }}
+                    :class="item.source === 'gacha' ? 'bg-amber-400/25 text-amber-300' : (item.source === 'base' ? 'bg-purple-400/25 text-purple-200' : 'bg-sky-400/20 text-sky-300')">
+                {{ item.source === 'gacha' ? '轉蛋' : (item.source === 'base' ? '基礎' : (item.price + ' WC')) }}
               </span>
               <span v-if="isFashionItemWorn(item)" class="absolute top-1.5 right-1.5 text-[10px] text-yellow-300 font-black">✓</span>
               <img :src="getFashionIconUrl(item.id)" :alt="item.name" class="w-10 h-10 object-contain mt-3 mb-0.5" loading="lazy" />
               <div class="text-[11px] font-bold text-white leading-tight line-clamp-2">{{ item.name }}</div>
-              <div class="text-[9px] text-slate-400">{{ getFashionSlotLabel(item.slot) }}</div>
+              <div class="text-[9px] text-slate-400 truncate max-w-full">{{ item.set || getFashionSlotLabel(item.slot) }}</div>
             </div>
           </div>
         </template>
@@ -3490,17 +3493,43 @@ createApp({
       playLuckyWin();
     }
 
+    const totalOutfitWc = computed(() => {
+      return Object.values(fashionEquipped.value).reduce((sum, it) => sum + (it && it.price ? it.price : 0), 0);
+    });
+
+    const artaleGachaSets = computed(() => {
+      const s = new Set();
+      fashionCatalog.value.forEach(x => { if (x.set) s.add(x.set); });
+      return Array.from(s);
+    });
+
+    function wearArtaleSet(setName) {
+      const items = fashionCatalog.value.filter(x => x.set === setName);
+      if (!items.length) return;
+      const next = {
+        hair: fashionEquipped.value.hair || defaultHair,
+        face: fashionEquipped.value.face || defaultFace
+      };
+      items.forEach(it => {
+        if (!next[it.slot]) next[it.slot] = it;
+      });
+      fashionEquipped.value = next;
+      playLuckyWin();
+      triggerBroadcast(`👗 已一鍵換上 Artale 轉蛋限定「${setName}」！`);
+    }
+
     const displayedFashionItems = computed(() => {
-      let list = fashionSourceTab.value === 'live' ? fashionLiveResults.value : fashionCatalog.value;
+      let list = fashionCatalog.value;
       if (fashionSourceTab.value === 'gacha') list = list.filter(x => x.source === 'gacha');
       else if (fashionSourceTab.value === 'shop') list = list.filter(x => x.source === 'shop');
+      else if (fashionSourceTab.value === 'base') list = list.filter(x => x.source === 'base');
 
       if (fashionActiveSlot.value !== 'all') {
         list = list.filter(x => x.slot === fashionActiveSlot.value);
       }
       const kw = fashionSearch.value.trim().toLowerCase();
-      if (kw && fashionSourceTab.value !== 'live') {
-        list = list.filter(x => x.name.toLowerCase().includes(kw) || (x.tag && x.tag.toLowerCase().includes(kw)));
+      if (kw) {
+        list = list.filter(x => x.name.toLowerCase().includes(kw) || (x.tag && x.tag.toLowerCase().includes(kw)) || (x.set && x.set.toLowerCase().includes(kw)));
       }
       return list;
     });
@@ -3760,7 +3789,10 @@ createApp({
       savedOutfits,
       saveCurrentOutfit,
       applySavedOutfit,
-      deleteSavedOutfit
+      deleteSavedOutfit,
+      totalOutfitWc,
+      artaleGachaSets,
+      wearArtaleSet
     };
   }
 }).mount('#app');
